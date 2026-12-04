@@ -2024,6 +2024,58 @@ button.logout-btn:hover {
   grid-column: 1 / -1;
 }
 
+.form-row-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-row-dates-durasi {
+  display: grid;
+  grid-template-columns: minmax(0, 152px) minmax(0, 152px) auto;
+  justify-content: start;
+  align-items: end;
+  gap: 10px;
+}
+
+.form-row-dates-durasi input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.form-group-durasi {
+  align-items: flex-start;
+}
+
+.form-group-durasi label {
+  white-space: nowrap;
+}
+
+.form-group input.durasi-readonly-input {
+  width: 58px;
+  padding: 7px 6px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: #f8fafc;
+  color: var(--text-secondary);
+  border-color: var(--border);
+  cursor: default;
+}
+
+.form-group input.durasi-readonly-input:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.form-group input.currency-input {
+  font-family: var(--font-mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .edit-total-banner {
   display: flex;
   align-items: center;
@@ -2168,6 +2220,25 @@ button.logout-btn:hover {
 @media (max-width: 525px) {
   .form-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .form-row-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .form-row-2col label {
+    font-size: 11.5px;
+  }
+  .form-row-dates-durasi {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    justify-content: stretch;
+    gap: 6px;
+  }
+  .form-row-dates-durasi input[type="date"] {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .form-group input.durasi-readonly-input {
+    width: 54px;
   }
   .toast-banner {
     left: 12px;

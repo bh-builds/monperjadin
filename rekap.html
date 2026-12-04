@@ -191,43 +191,49 @@
         <div class="modal-body form-modal-body">
           <div class="form-grid-2">
             <div class="form-group full-span">
-              <label for="editLokus">Tujuan (Lokus)</label>
+              <label for="editLokus">Tujuan</label>
               <input type="text" id="editLokus" required placeholder="Contoh: Denpasar">
             </div>
 
-            <div class="form-group">
-              <label for="editBerangkat">Tanggal Berangkat</label>
-              <input type="date" id="editBerangkat" required onchange="recalcEditDuration()">
+            <div class="form-row-dates-durasi full-span">
+              <div class="form-group">
+                <label for="editBerangkat">Tanggal Berangkat</label>
+                <input type="date" id="editBerangkat" required oninput="recalcEditDuration()" onchange="recalcEditDuration()">
+              </div>
+
+              <div class="form-group">
+                <label for="editPulang">Tanggal Pulang</label>
+                <input type="date" id="editPulang" required oninput="recalcEditDuration()" onchange="recalcEditDuration()">
+              </div>
+
+              <div class="form-group form-group-durasi">
+                <label for="editDurasi">Durasi (Hari)</label>
+                <input type="text" id="editDurasi" class="durasi-readonly-input" readonly tabindex="-1" aria-readonly="true" title="Otomatis dihitung dari Tanggal Pulang - Tanggal Berangkat">
+              </div>
             </div>
 
-            <div class="form-group">
-              <label for="editPulang">Tanggal Pulang</label>
-              <input type="date" id="editPulang" required onchange="recalcEditDuration()">
+            <div class="form-row-2col full-span">
+              <div class="form-group">
+                <label for="editUh">Uang Harian (Rp)</label>
+                <input type="text" id="editUh" class="currency-input" inputmode="numeric" autocomplete="off" required oninput="handleCurrencyInput(this)" onblur="handleCurrencyBlur(this)">
+              </div>
+
+              <div class="form-group">
+                <label for="editTransport">Transport (Rp)</label>
+                <input type="text" id="editTransport" class="currency-input" inputmode="numeric" autocomplete="off" required oninput="handleCurrencyInput(this)" onblur="handleCurrencyBlur(this)">
+              </div>
             </div>
 
-            <div class="form-group">
-              <label for="editDurasi">Durasi (Hari)</label>
-              <input type="number" id="editDurasi" min="1" step="1" required>
-            </div>
+            <div class="form-row-2col full-span">
+              <div class="form-group">
+                <label for="editPenginapan">Penginapan 30% (Rp)</label>
+                <input type="text" id="editPenginapan" class="currency-input" inputmode="numeric" autocomplete="off" required oninput="handleCurrencyInput(this)" onblur="handleCurrencyBlur(this)">
+              </div>
 
-            <div class="form-group">
-              <label for="editUh">Uang Harian (Rp)</label>
-              <input type="number" id="editUh" min="0" step="1" required oninput="recalcEditTotal()">
-            </div>
-
-            <div class="form-group">
-              <label for="editTransport">Transport (Rp)</label>
-              <input type="number" id="editTransport" min="0" step="1" required oninput="recalcEditTotal()">
-            </div>
-
-            <div class="form-group">
-              <label for="editPenginapan">Penginapan 30% (Rp)</label>
-              <input type="number" id="editPenginapan" min="0" step="1" required oninput="recalcEditTotal()">
-            </div>
-
-            <div class="form-group">
-              <label for="editRepresentatif">Representatif (Rp)</label>
-              <input type="number" id="editRepresentatif" min="0" step="1" required oninput="recalcEditTotal()">
+              <div class="form-group">
+                <label for="editRepresentatif">Representatif (Rp)</label>
+                <input type="text" id="editRepresentatif" class="currency-input" inputmode="numeric" autocomplete="off" required oninput="handleCurrencyInput(this)" onblur="handleCurrencyBlur(this)">
+              </div>
             </div>
 
             <div class="form-group full-span">
@@ -241,7 +247,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-secondary" id="editCancelBtn" onclick="closeEditModal()">Batal</button>
-          <button type="submit" class="btn-primary" id="editSaveBtn">Simpan Perubahan</button>
+          <button type="submit" class="btn-primary" id="editSaveBtn">Simpan</button>
         </div>
       </form>
     </div>
@@ -720,6 +726,50 @@
       return rawData.find(r => Number(r.rowIndex) === Number(rowIndex)) || null;
     }
 
+    function parseCurrencyInput(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatCurrencyInputEl(inputEl) {
+      const raw = inputEl.value;
+      const selStart = inputEl.selectionStart || 0;
+      const digitsBefore = raw.slice(0, selStart).replace(/\D/g, '').length;
+      const digitsOnly = raw.replace(/\D/g, '');
+      const formatted = digitsOnly ? NUM_FMT.format(Number(digitsOnly)) : '';
+      inputEl.value = formatted;
+
+      if (document.activeElement === inputEl) {
+        let seen = 0;
+        let newPos = formatted.length;
+        if (digitsBefore === 0) {
+          newPos = 0;
+        } else {
+          for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+              seen++;
+              if (seen === digitsBefore) {
+                newPos = i + 1;
+                break;
+              }
+            }
+          }
+        }
+        try { inputEl.setSelectionRange(newPos, newPos); } catch (_) {}
+      }
+    }
+
+    function handleCurrencyInput(inputEl) {
+      formatCurrencyInputEl(inputEl);
+      recalcEditTotal();
+    }
+
+    function handleCurrencyBlur(inputEl) {
+      const digits = String(inputEl.value || '').replace(/\D/g, '');
+      inputEl.value = NUM_FMT.format(digits ? Number(digits) : 0);
+      recalcEditTotal();
+    }
+
     function handleRowEditClick(rowIndex) {
       if (!currentUser || !currentUser.isAdmin) {
         showToast('Akses terbatas: Akun Anda hanya memiliki izin melihat data (View Only).', 'warning');
@@ -735,15 +785,16 @@
       document.getElementById('editBerangkat').value = toIsoInputDate(trip.berangkat);
       document.getElementById('editPulang').value = toIsoInputDate(trip.pulang);
       document.getElementById('editDurasi').value = Number(trip.durasi) || 1;
-      document.getElementById('editUh').value = Number(trip.uh) || 0;
-      document.getElementById('editTransport').value = Number(trip.transport) || 0;
-      document.getElementById('editPenginapan').value = Number(trip.penginapan) || 0;
-      document.getElementById('editRepresentatif').value = Number(trip.representatif) || 0;
+      document.getElementById('editUh').value = NUM_FMT.format(Number(trip.uh) || 0);
+      document.getElementById('editTransport').value = NUM_FMT.format(Number(trip.transport) || 0);
+      document.getElementById('editPenginapan').value = NUM_FMT.format(Number(trip.penginapan) || 0);
+      document.getElementById('editRepresentatif').value = NUM_FMT.format(Number(trip.representatif) || 0);
 
       const errEl = document.getElementById('editFormError');
       errEl.style.display = 'none';
       errEl.textContent = '';
 
+      recalcEditDuration();
       recalcEditTotal();
       document.getElementById('editTripModal').classList.add('open');
     }
@@ -756,21 +807,36 @@
     function recalcEditDuration() {
       const startVal = document.getElementById('editBerangkat').value;
       const endVal = document.getElementById('editPulang').value;
+      const durasiEl = document.getElementById('editDurasi');
+      const errEl = document.getElementById('editFormError');
+      const pulangEl = document.getElementById('editPulang');
+
+      pulangEl.min = startVal || '';
       if (!startVal || !endVal) return;
 
       const start = new Date(startVal + 'T00:00:00');
       const end = new Date(endVal + 'T00:00:00');
-      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
+
+      if (end < start) {
+        durasiEl.value = '-';
+        errEl.textContent = 'Tanggal pulang tidak boleh sebelum tanggal berangkat.';
+        errEl.style.display = 'block';
+      } else {
         const diffDays = Math.round((end - start) / 86400000) + 1;
-        document.getElementById('editDurasi').value = diffDays;
+        durasiEl.value = diffDays;
+        if (errEl.textContent === 'Tanggal pulang tidak boleh sebelum tanggal berangkat.') {
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+        }
       }
     }
 
     function recalcEditTotal() {
-      const uh = Number(document.getElementById('editUh').value) || 0;
-      const transport = Number(document.getElementById('editTransport').value) || 0;
-      const penginapan = Number(document.getElementById('editPenginapan').value) || 0;
-      const representatif = Number(document.getElementById('editRepresentatif').value) || 0;
+      const uh = parseCurrencyInput(document.getElementById('editUh').value);
+      const transport = parseCurrencyInput(document.getElementById('editTransport').value);
+      const penginapan = parseCurrencyInput(document.getElementById('editPenginapan').value);
+      const representatif = parseCurrencyInput(document.getElementById('editRepresentatif').value);
       const total = uh + transport + penginapan + representatif;
       document.getElementById('editTotalPreview').textContent = 'Rp ' + NUM_FMT.format(total);
     }
@@ -782,6 +848,18 @@
       const saveBtn = document.getElementById('editSaveBtn');
       const cancelBtn = document.getElementById('editCancelBtn');
       const errEl = document.getElementById('editFormError');
+
+      const startVal = document.getElementById('editBerangkat').value;
+      const endVal = document.getElementById('editPulang').value;
+      const start = startVal ? new Date(startVal + 'T00:00:00') : null;
+      const end = endVal ? new Date(endVal + 'T00:00:00') : null;
+      if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) {
+        errEl.textContent = 'Tanggal pulang tidak boleh sebelum tanggal berangkat.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const computedDurasi = Math.round((end - start) / 86400000) + 1;
 
       errEl.style.display = 'none';
       errEl.textContent = '';
@@ -797,13 +875,13 @@
               rowIndex: activeEditTrip.rowIndex,
               originalNama: activeEditTrip.nama,
               lokus: document.getElementById('editLokus').value.trim(),
-              berangkat: document.getElementById('editBerangkat').value,
-              pulang: document.getElementById('editPulang').value,
-              durasi: Number(document.getElementById('editDurasi').value) || 1,
-              uh: Number(document.getElementById('editUh').value) || 0,
-              transport: Number(document.getElementById('editTransport').value) || 0,
-              penginapan: Number(document.getElementById('editPenginapan').value) || 0,
-              representatif: Number(document.getElementById('editRepresentatif').value) || 0
+              berangkat: startVal,
+              pulang: endVal,
+              durasi: computedDurasi,
+              uh: parseCurrencyInput(document.getElementById('editUh').value),
+              transport: parseCurrencyInput(document.getElementById('editTransport').value),
+              penginapan: parseCurrencyInput(document.getElementById('editPenginapan').value),
+              representatif: parseCurrencyInput(document.getElementById('editRepresentatif').value)
             }
           },
           { retries: 0 }
@@ -830,7 +908,7 @@
       } finally {
         saveBtn.disabled = false;
         cancelBtn.disabled = false;
-        saveBtn.textContent = 'Simpan Perubahan';
+        saveBtn.textContent = 'Simpan';
       }
     }
 
