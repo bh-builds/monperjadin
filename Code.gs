@@ -4,13 +4,15 @@ const DATA_SPREADSHEET_ID  = '1GW0a8jngoW_ZLCDealtARgGDOE7a_dDZAMQ5v4oDnFo';
 const DATA_SHEET_NAME  = 'data';
 const USERS_SHEET_NAME = 'users';
 
-const DATA_CACHE_KEY           = 'PERJADIN_DATA_V4';
+const DATA_CACHE_KEY           = 'PERJADIN_DATA_V5';
 const USERS_CACHE_KEY          = 'PERJADIN_USERS_V2';
+const HMAC_CACHE_KEY           = 'PERJADIN_HMAC_V1';
 const USERS_RELOAD_GUARD_KEY   = 'PERJADIN_USERS_RELOAD_CD';
 const LOGIN_FAIL_PREFIX        = 'PERJADIN_LOGIN_FAIL_';
 
-const DATA_CACHE_TTL           = 900;      // 15 minutes
+const DATA_CACHE_TTL           = 1800;     // 30 minutes
 const USERS_CACHE_TTL          = 600;      // 10 minutes
+const HMAC_CACHE_TTL           = 21600;    // 6 hours (ScriptCache max)
 const USERS_RELOAD_COOLDOWN    = 45;       // 45 seconds between forced users reloads
 const LOGIN_FAIL_WINDOW_SEC    = 300;      // 5 minutes throttle window
 const LOGIN_MAX_FAILS          = 5;        // Max consecutive failed logins before cooldown
@@ -25,10 +27,14 @@ const MONTH_NAMES = [
 
 let cachedHmacSecret = null;
 
-function jsonResponse(obj) {
+function rawJsonResponse(jsonStr) {
   return ContentService
-    .createTextOutput(JSON.stringify(obj))
+    .createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function jsonResponse(obj) {
+  return rawJsonResponse(JSON.stringify(obj));
 }
 
 function doGet(e) {
@@ -42,15 +48,24 @@ function doGet(e) {
   });
 }
 
-function getSheetByBookAndName(spreadsheetId, sheetName) {
+function getBookAndSheet(spreadsheetId, sheetName) {
   const ss = SpreadsheetApp.openById(spreadsheetId);
   const s = ss.getSheetByName(sheetName);
   if (!s) throw Error('Sheet tidak ditemukan: ' + sheetName);
-  return s;
+  return { ss: ss, sheet: s };
 }
 
-function getHmacSecret() {
+function getHmacSecret(cacheOpt) {
   if (cachedHmacSecret) return cachedHmacSecret;
+
+  const cache = cacheOpt || CacheService.getScriptCache();
+  try {
+    const cachedSecret = cache.get(HMAC_CACHE_KEY);
+    if (cachedSecret) {
+      cachedHmacSecret = cachedSecret;
+      return cachedSecret;
+    }
+  } catch (_) {}
 
   const props = PropertiesService.getScriptProperties();
   let secret = props.getProperty('AUTH_HMAC_SECRET');
@@ -67,7 +82,11 @@ function getHmacSecret() {
       lock.releaseLock();
     }
   }
+
   cachedHmacSecret = secret;
+  try {
+    cache.put(HMAC_CACHE_KEY, secret, HMAC_CACHE_TTL);
+  } catch (_) {}
   return secret;
 }
 
@@ -96,12 +115,12 @@ function hashPasswordForCache(rawPassword, secret) {
   );
 }
 
-function signPayload(payloadB64) {
-  return base64Url(Utilities.computeHmacSha256Signature(payloadB64, getHmacSecret()));
+function signPayload(payloadB64, cacheOpt) {
+  return base64Url(Utilities.computeHmacSha256Signature(payloadB64, getHmacSecret(cacheOpt)));
 }
 
-function loadUsersMap(forceRefresh) {
-  const cache = CacheService.getScriptCache();
+function loadUsersMap(forceRefresh, cacheOpt) {
+  const cache = cacheOpt || CacheService.getScriptCache();
   if (!forceRefresh) {
     try {
       const cached = cache.get(USERS_CACHE_KEY);
@@ -112,24 +131,21 @@ function loadUsersMap(forceRefresh) {
     } catch (_) {}
   }
 
-  const secret = getHmacSecret();
-  const s = getSheetByBookAndName(USERS_SPREADSHEET_ID, USERS_SHEET_NAME);
-  const n = s.getLastRow();
+  const secret = getHmacSecret(cache);
+  const s = getBookAndSheet(USERS_SPREADSHEET_ID, USERS_SHEET_NAME).sheet;
+  const rows = s.getDataRange().getDisplayValues();
   const map = {};
 
-  if (n >= 2) {
-    const rows = s.getRange(2, 1, n - 1, 3).getDisplayValues();
-    for (let i = 0; i < rows.length; i++) {
-      const rawUser = String(rows[i][0] || '').trim();
-      if (!rawUser) continue;
-      const key = rawUser.toLowerCase();
-      const rawPwd = String(rows[i][1] || '').trim();
-      map[key] = {
-        username: rawUser,
-        pwdDigest: rawPwd ? hashPasswordForCache(rawPwd, secret) : '',
-        isAdmin: String(rows[i][2] || '').trim().toUpperCase() === 'YES'
-      };
-    }
+  for (let i = 1; i < rows.length; i++) {
+    const rawUser = String(rows[i][0] || '').trim();
+    if (!rawUser) continue;
+    const key = rawUser.toLowerCase();
+    const rawPwd = String(rows[i][1] || '').trim();
+    map[key] = {
+      username: rawUser,
+      pwdDigest: rawPwd ? hashPasswordForCache(rawPwd, secret) : '',
+      isAdmin: String(rows[i][2] || '').trim().toUpperCase() === 'YES'
+    };
   }
 
   try {
@@ -179,11 +195,11 @@ function clearFailedLogin(cache, cleanName) {
   } catch (_) {}
 }
 
-function findUser(name, password, requirePassword) {
+function findUser(name, password, requirePassword, cacheOpt) {
   const cleanName = String(name || '').trim().toLowerCase();
   if (!cleanName) return null;
 
-  const cache = CacheService.getScriptCache();
+  const cache = cacheOpt || CacheService.getScriptCache();
 
   if (requirePassword && getFailedLoginCount(cache, cleanName) >= LOGIN_MAX_FAILS) {
     const err = Error('Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.');
@@ -191,11 +207,11 @@ function findUser(name, password, requirePassword) {
     throw err;
   }
 
-  let usersMap = loadUsersMap(false);
+  let usersMap = loadUsersMap(false, cache);
   let record = usersMap[cleanName] || null;
 
   if (!record && requirePassword && canForceReloadUsers(cache)) {
-    usersMap = loadUsersMap(true);
+    usersMap = loadUsersMap(true, cache);
     record = usersMap[cleanName] || null;
   }
 
@@ -211,10 +227,10 @@ function findUser(name, password, requirePassword) {
       return null;
     }
 
-    const inputDigest = hashPasswordForCache(cleanPwd, getHmacSecret());
+    const inputDigest = hashPasswordForCache(cleanPwd, getHmacSecret(cache));
     if (!record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
       if (canForceReloadUsers(cache)) {
-        usersMap = loadUsersMap(true);
+        usersMap = loadUsersMap(true, cache);
         record = usersMap[cleanName] || null;
       }
       if (!record || !record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
@@ -232,20 +248,20 @@ function findUser(name, password, requirePassword) {
   };
 }
 
-function createSessionToken(userObj) {
+function createSessionToken(userObj, cacheOpt) {
   const exp = Date.now() + SESSION_TTL_MS;
   const payloadB64 = base64Url(JSON.stringify({ u: userObj.username, exp: exp }));
   return {
-    token: payloadB64 + '.' + signPayload(payloadB64),
+    token: payloadB64 + '.' + signPayload(payloadB64, cacheOpt),
     exp: exp
   };
 }
 
-function verifySessionToken(rawToken) {
+function verifySessionToken(rawToken, checkLiveUser, cacheOpt) {
   const parts = String(rawToken || '').split('.');
   if (parts.length !== 2) return null;
 
-  const expectedSig = signPayload(parts[0]);
+  const expectedSig = signPayload(parts[0], cacheOpt);
   if (!constantTimeEqual(expectedSig, parts[1])) return null;
 
   let claims;
@@ -260,7 +276,11 @@ function verifySessionToken(rawToken) {
     return null;
   }
 
-  return findUser(claims.u, null, false);
+  if (!checkLiveUser) {
+    return { username: String(claims.u), isAdmin: false };
+  }
+
+  return findUser(claims.u, null, false, cacheOpt);
 }
 
 function doPost(e) {
@@ -280,17 +300,19 @@ function doPost(e) {
       return jsonResponse({ status: 'error', message: 'Payload tidak valid.' });
     }
 
+    const cache = CacheService.getScriptCache();
+
     if (body.action === 'login') {
       const uname = String(body.username || '').trim();
       const pwd = String(body.password || '').trim();
       if (!uname || !pwd) {
         return jsonResponse({ status: 'error', message: 'Username atau password salah.' });
       }
-      const userObj = findUser(uname, pwd, true);
+      const userObj = findUser(uname, pwd, true, cache);
       if (!userObj) {
         return jsonResponse({ status: 'error', message: 'Username atau password salah.' });
       }
-      const tok = createSessionToken(userObj);
+      const tok = createSessionToken(userObj, cache);
       return jsonResponse({
         status: 'success',
         token: tok.token,
@@ -302,17 +324,39 @@ function doPost(e) {
       });
     }
 
-    const activeUser = verifySessionToken(body.token);
+    if (body.action === 'read') {
+      const forceRefresh = body.nocache === true;
+      let preloadedDataRaw;
+      try {
+        const keysToFetch = forceRefresh ? [HMAC_CACHE_KEY] : [HMAC_CACHE_KEY, DATA_CACHE_KEY];
+        const batch = cache.getAll(keysToFetch);
+        if (batch && typeof batch[HMAC_CACHE_KEY] === 'string' && batch[HMAC_CACHE_KEY]) {
+          cachedHmacSecret = batch[HMAC_CACHE_KEY];
+        }
+        if (!forceRefresh && batch) {
+          preloadedDataRaw = (typeof batch[DATA_CACHE_KEY] === 'string') ? batch[DATA_CACHE_KEY] : null;
+        }
+      } catch (_) {}
+
+      const activeUser = verifySessionToken(body.token, false, cache);
+      if (!activeUser) {
+        return jsonResponse({
+          status: 'error',
+          code: 'AUTH_EXPIRED',
+          message: 'Sesi tidak valid atau telah berakhir.'
+        });
+      }
+
+      return rawJsonResponse(readData(forceRefresh, cache, preloadedDataRaw));
+    }
+
+    const activeUser = verifySessionToken(body.token, true, cache);
     if (!activeUser) {
       return jsonResponse({
         status: 'error',
         code: 'AUTH_EXPIRED',
         message: 'Sesi tidak valid atau telah berakhir.'
       });
-    }
-
-    if (body.action === 'read') {
-      return jsonResponse(readData(body.nocache === true));
     }
 
     if (!activeUser.isAdmin) {
@@ -332,7 +376,7 @@ function doPost(e) {
       throw Error('Server sibuk. Muat ulang sebelum mencoba lagi.');
     }
     try {
-      return jsonResponse(mutateData(body));
+      return jsonResponse(mutateData(body, cache));
     } finally {
       lock.releaseLock();
     }
@@ -345,41 +389,65 @@ function doPost(e) {
   }
 }
 
-function formatDateText(val, tz) {
-  return val instanceof Date
-    ? Utilities.formatDate(val, tz, 'dd/MM/yyyy')
-    : String(val || '').trim();
-}
-
-function extractMonthFromFormattedOrRaw(rawVal, formattedStr) {
-  if (rawVal instanceof Date) {
-    const m = Number(formattedStr.slice(3, 5));
-    return MONTH_NAMES[m - 1] || '';
-  }
-  const s = formattedStr;
-  const match = s.match(/^\d{4}[-/](\d{1,2})[-/]/) || s.match(/^\d{1,2}[-/](\d{1,2})[-/]/);
-  const m = match ? Number(match[1]) : 0;
-  return MONTH_NAMES[m - 1] || '';
+function getTzOffsetMs(tz) {
+  const z = Utilities.formatDate(new Date(), tz, 'Z');
+  const match = z.match(/^([+-])(\d{2})(\d{2})$/);
+  if (!match) return 0;
+  const sign = match[1] === '-' ? -1 : 1;
+  return sign * ((Number(match[2]) * 60) + Number(match[3])) * 60000;
 }
 
 function buildDataPayload(existingSheet, existingTz) {
-  const s = existingSheet || getSheetByBookAndName(DATA_SPREADSHEET_ID, DATA_SHEET_NAME);
-  const tz = existingTz || s.getParent().getSpreadsheetTimeZone();
-  const n = s.getLastRow();
+  let s = existingSheet;
+  let tz = existingTz;
+  if (!s) {
+    const book = getBookAndSheet(DATA_SPREADSHEET_ID, DATA_SHEET_NAME);
+    s = book.sheet;
+    tz = tz || book.ss.getSpreadsheetTimeZone();
+  } else if (!tz) {
+    tz = s.getParent().getSpreadsheetTimeZone();
+  }
+
+  const rows = s.getDataRange().getValues();
   const data = [];
 
-  if (n > 1) {
-    const rows = s.getRange(2, 1, n - 1, 12).getValues();
-    for (let i = 0; i < rows.length; i++) {
+  if (rows.length > 1) {
+    const tzOffsetMs = getTzOffsetMs(tz);
+    const tmpDate = new Date(0);
+
+    for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       const nama = String(r[1] || '').trim();
       if (!nama) continue;
 
-      const berangkatStr = formatDateText(r[3], tz);
-      const pulangStr = formatDateText(r[4], tz);
+      let berangkatStr;
+      let helperMonth;
+      const rawBerangkat = r[3];
+      if (rawBerangkat instanceof Date) {
+        tmpDate.setTime(rawBerangkat.getTime() + tzOffsetMs);
+        const day = tmpDate.getUTCDate();
+        const month = tmpDate.getUTCMonth() + 1;
+        berangkatStr = (day < 10 ? '0' : '') + day + '/' + (month < 10 ? '0' : '') + month + '/' + tmpDate.getUTCFullYear();
+        helperMonth = MONTH_NAMES[month - 1] || '';
+      } else {
+        berangkatStr = String(rawBerangkat || '').trim();
+        const mMatch = berangkatStr.match(/^\d{4}[-/](\d{1,2})[-/]/) || berangkatStr.match(/^\d{1,2}[-/](\d{1,2})[-/]/);
+        helperMonth = mMatch ? (MONTH_NAMES[Number(mMatch[1]) - 1] || '') : '';
+      }
+
+      let pulangStr;
+      const rawPulang = r[4];
+      if (rawPulang instanceof Date) {
+        tmpDate.setTime(rawPulang.getTime() + tzOffsetMs);
+        const pDay = tmpDate.getUTCDate();
+        const pMonth = tmpDate.getUTCMonth() + 1;
+        pulangStr = (pDay < 10 ? '0' : '') + pDay + '/' + (pMonth < 10 ? '0' : '') + pMonth + '/' + tmpDate.getUTCFullYear();
+      } else {
+        pulangStr = String(rawPulang || '').trim();
+      }
 
       data.push([
-        r[0] || (i + 1),
+        r[0] || i,
         nama,
         String(r[2] || '').trim(),
         berangkatStr,
@@ -391,16 +459,21 @@ function buildDataPayload(existingSheet, existingTz) {
         Number(r[9]) || 0,
         String(r[10] || '').trim(),
         Number(r[11]) || 0,
-        extractMonthFromFormattedOrRaw(r[3], berangkatStr),
-        i + 2
+        helperMonth,
+        i + 1
       ]);
     }
   }
 
-  return {
+  const payload = {
     status: 'success',
     compact: true,
     data: data
+  };
+
+  return {
+    payload: payload,
+    rawJson: JSON.stringify(payload)
   };
 }
 
@@ -423,11 +496,10 @@ function invalidateDataCache(cacheOpt) {
   } catch (_) {}
 }
 
-function cacheDataPayload(payload, cacheOpt) {
+function cacheRawJson(rawJson, cacheOpt) {
   try {
     const cache = cacheOpt || CacheService.getScriptCache();
-    const serialized = JSON.stringify(payload);
-    const gzBlob = Utilities.gzip(Utilities.newBlob(serialized, 'application/json'));
+    const gzBlob = Utilities.gzip(Utilities.newBlob(rawJson, 'application/json'));
     const b64 = Utilities.base64Encode(gzBlob.getBytes());
 
     if (b64.length <= CACHE_CHUNK_SIZE) {
@@ -448,9 +520,9 @@ function cacheDataPayload(payload, cacheOpt) {
   } catch (_) {}
 }
 
-function readCachedDataPayload(cache) {
+function decodeCachedRawJson(cache, preloadedRaw) {
   try {
-    const raw = cache.get(DATA_CACHE_KEY);
+    const raw = (preloadedRaw !== undefined) ? preloadedRaw : cache.get(DATA_CACHE_KEY);
     if (!raw) return null;
 
     const meta = JSON.parse(raw);
@@ -471,18 +543,17 @@ function readCachedDataPayload(cache) {
     if (!b64) return null;
 
     const gzBytes = Utilities.base64Decode(b64);
-    const jsonStr = Utilities.ungzip(Utilities.newBlob(gzBytes, 'application/x-gzip')).getDataAsString('UTF-8');
-    return JSON.parse(jsonStr);
+    return Utilities.ungzip(Utilities.newBlob(gzBytes, 'application/x-gzip')).getDataAsString('UTF-8');
   } catch (_) {
     return null;
   }
 }
 
-function readData(forceRefresh) {
-  const cache = CacheService.getScriptCache();
+function readData(forceRefresh, cacheOpt, preloadedDataRaw) {
+  const cache = cacheOpt || CacheService.getScriptCache();
   if (!forceRefresh) {
-    const cachedPayload = readCachedDataPayload(cache);
-    if (cachedPayload) return cachedPayload;
+    const cachedJson = decodeCachedRawJson(cache, preloadedDataRaw);
+    if (cachedJson) return cachedJson;
   }
 
   const lock = LockService.getScriptLock();
@@ -491,13 +562,13 @@ function readData(forceRefresh) {
   }
   try {
     if (!forceRefresh) {
-      const cachedAfterLock = readCachedDataPayload(cache);
+      const cachedAfterLock = decodeCachedRawJson(cache);
       if (cachedAfterLock) return cachedAfterLock;
     }
 
-    const payload = buildDataPayload();
-    cacheDataPayload(payload, cache);
-    return payload;
+    const built = buildDataPayload();
+    cacheRawJson(built.rawJson, cache);
+    return built.rawJson;
   } finally {
     lock.releaseLock();
   }
@@ -520,10 +591,12 @@ function parseNonNegativeCost(val, label) {
   return num;
 }
 
-function mutateData(body) {
+function mutateData(body, cacheOpt) {
   const trip = body.trip || {};
   const rowIndex = Number(trip.rowIndex);
-  const s = getSheetByBookAndName(DATA_SPREADSHEET_ID, DATA_SHEET_NAME);
+  const book = getBookAndSheet(DATA_SPREADSHEET_ID, DATA_SHEET_NAME);
+  const s = book.sheet;
+  const tz = book.ss.getSpreadsheetTimeZone();
 
   if (!Number.isInteger(rowIndex) || rowIndex < 2 || rowIndex > s.getLastRow()) {
     throw Error('Baris tidak valid. Muat ulang data.');
@@ -534,8 +607,7 @@ function mutateData(body) {
     throw Error('Data telah berubah. Muat ulang data terlebih dahulu.');
   }
 
-  const cache = CacheService.getScriptCache();
-  const tz = s.getParent().getSpreadsheetTimeZone();
+  const cache = cacheOpt || CacheService.getScriptCache();
 
   if (body.action === 'delete') {
     invalidateDataCache(cache);
@@ -586,12 +658,12 @@ function mutateData(body) {
   }
 
   SpreadsheetApp.flush();
-  const updatedPayload = buildDataPayload(s, tz);
-  cacheDataPayload(updatedPayload, cache);
+  const built = buildDataPayload(s, tz);
+  cacheRawJson(built.rawJson, cache);
 
   return {
     status: 'success',
-    payload: updatedPayload,
+    payload: built.payload,
     message: 'Data berhasil diperbarui.'
   };
 }
