@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — Monitoring Perjalanan Dinas</title>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./auth.js"></script>
+  <script>
+    window.MonAuth.redirectIfAuthenticated('./rekap.html');
+  </script>
+</head>
+
+<body>
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="./favicon.png" alt="Logo Kemenkes" class="login-logo">
+        <div>
+          <h1>Monitoring Perjalanan Dinas</h1>
+          <span class="unit-tag">Dit Prodis Alkes</span>
+        </div>
+      </div>
+      <p class="login-subtitle">Silakan masuk menggunakan akun Anda untuk mengakses data rekapitulasi dan kalender perjalanan dinas.</p>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" autocomplete="on">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" name="username" placeholder="Masukkan username" required autocomplete="username" autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="loginPassword" name="password" placeholder="Masukkan password" required autocomplete="current-password">
+            <button type="button" class="toggle-pwd-btn" id="togglePwdBtn" onclick="togglePasswordVisibility()" title="Tampilkan/Sembunyikan Password" aria-label="Tampilkan Password">
+              <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="loginError" role="alert"></div>
+
+        <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
+          <span>Masuk</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.MonAuth.API_URL;
+
+    const ICON_EYE_OPEN = '<svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_EYE_CLOSED = '<svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePwdBtn');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        btn.innerHTML = ICON_EYE_CLOSED;
+        btn.setAttribute('aria-label', 'Sembunyikan Password');
+      } else {
+        pwdInput.type = 'password';
+        btn.innerHTML = ICON_EYE_OPEN;
+        btn.setAttribute('aria-label', 'Tampilkan Password');
+      }
+    }
+
+    function prewarmPing() {
+      fetch(`${API_URL}?ping=1`, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+        .catch(() => {});
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="spinner btn-spinner"></div><span>Memverifikasi...</span>';
+
+      try {
+        const result = await window.MonAuth.apiPost(
+          'login',
+          { username, password },
+          {
+            skipAuth: true,
+            retries: 1,
+            onRetry: () => {
+              submitBtn.innerHTML = '<div class="spinner btn-spinner"></div><span>Menghubungkan ulang...</span>';
+            }
+          }
+        );
+
+        if (!result || result.status !== 'success' || !result.user || !result.token) {
+          throw new Error((result && result.message) || 'Username atau password salah.');
+        }
+
+        window.MonAuth.setSession({
+          token: result.token,
+          username: result.user.username,
+          isAdmin: Boolean(result.user.isAdmin),
+          exp: result.user.exp
+        });
+
+        window.location.replace('./rekap.html');
+      } catch (err) {
+        errorEl.textContent = err.message || 'Gagal masuk ke sistem.';
+        errorEl.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Masuk</span>';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      prewarmPing();
+    });
+
+    window.addEventListener('pageshow', () => {
+      window.MonAuth.redirectIfAuthenticated('./rekap.html');
+    });
+  </script>
+</body>
+</html>
