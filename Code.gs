@@ -10,6 +10,9 @@ const HMAC_CACHE_KEY           = 'PERJADIN_HMAC_V1';
 const USERS_RELOAD_GUARD_KEY   = 'PERJADIN_USERS_RELOAD_CD';
 const LOGIN_FAIL_PREFIX        = 'PERJADIN_LOGIN_FAIL_';
 
+const HMAC_SECRET_PROP         = 'AUTH_HMAC_SECRET';
+const USERS_SNAPSHOT_PROP      = 'PERJADIN_USERS_SNAP_V1';
+
 const DATA_CACHE_TTL           = 1800;     // 30 minutes
 const USERS_CACHE_TTL          = 600;      // 10 minutes
 const HMAC_CACHE_TTL           = 21600;    // 6 hours (ScriptCache max)
@@ -19,6 +22,7 @@ const LOGIN_MAX_FAILS          = 5;        // Max consecutive failed logins befo
 const SESSION_TTL_MS           = 28800000; // 8 hours
 const CACHE_CHUNK_SIZE         = 90000;    // Safe margin under CacheService 100KB limit
 const MAX_CACHE_CHUNKS         = 50;
+const MAX_PROP_VALUE_LEN       = 8800;     // Safe margin under PropertiesService 9KB limit
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -39,6 +43,22 @@ function jsonResponse(obj) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.ping === '1') {
+    try {
+      const cache = CacheService.getScriptCache();
+      const batch = cache.getAll([HMAC_CACHE_KEY, USERS_CACHE_KEY, DATA_CACHE_KEY]);
+      if (batch && typeof batch[HMAC_CACHE_KEY] === 'string' && batch[HMAC_CACHE_KEY]) {
+        cachedHmacSecret = batch[HMAC_CACHE_KEY];
+      }
+      if (!batch || typeof batch[USERS_CACHE_KEY] !== 'string' || !batch[USERS_CACHE_KEY]) {
+        loadUsersMap(false, cache, {
+          preloadedUsersRaw: null,
+          allowStaleSnapshot: true
+        });
+      }
+      if (!batch || typeof batch[DATA_CACHE_KEY] !== 'string' || !batch[DATA_CACHE_KEY]) {
+        readData(false, cache, null);
+      }
+    } catch (_) {}
     return jsonResponse({ status: 'ok', ts: Date.now() });
   }
   return jsonResponse({
@@ -55,6 +75,32 @@ function getBookAndSheet(spreadsheetId, sheetName) {
   return { ss: ss, sheet: s };
 }
 
+function ensureHmacSecretFromProps(allProps, cache) {
+  if (cachedHmacSecret) return cachedHmacSecret;
+
+  const props = PropertiesService.getScriptProperties();
+  let secret = allProps ? allProps[HMAC_SECRET_PROP] : props.getProperty(HMAC_SECRET_PROP);
+  if (!secret) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      secret = props.getProperty(HMAC_SECRET_PROP);
+      if (!secret) {
+        secret = Utilities.getUuid() + Utilities.getUuid();
+        props.setProperty(HMAC_SECRET_PROP, secret);
+      }
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
+  cachedHmacSecret = secret;
+  try {
+    (cache || CacheService.getScriptCache()).put(HMAC_CACHE_KEY, secret, HMAC_CACHE_TTL);
+  } catch (_) {}
+  return secret;
+}
+
 function getHmacSecret(cacheOpt) {
   if (cachedHmacSecret) return cachedHmacSecret;
 
@@ -67,27 +113,7 @@ function getHmacSecret(cacheOpt) {
     }
   } catch (_) {}
 
-  const props = PropertiesService.getScriptProperties();
-  let secret = props.getProperty('AUTH_HMAC_SECRET');
-  if (!secret) {
-    const lock = LockService.getScriptLock();
-    lock.waitLock(10000);
-    try {
-      secret = props.getProperty('AUTH_HMAC_SECRET');
-      if (!secret) {
-        secret = Utilities.getUuid() + Utilities.getUuid();
-        props.setProperty('AUTH_HMAC_SECRET', secret);
-      }
-    } finally {
-      lock.releaseLock();
-    }
-  }
-
-  cachedHmacSecret = secret;
-  try {
-    cache.put(HMAC_CACHE_KEY, secret, HMAC_CACHE_TTL);
-  } catch (_) {}
-  return secret;
+  return ensureHmacSecretFromProps(null, cache);
 }
 
 function base64Url(bytesOrStr) {
@@ -119,14 +145,52 @@ function signPayload(payloadB64, cacheOpt) {
   return base64Url(Utilities.computeHmacSha256Signature(payloadB64, getHmacSecret(cacheOpt)));
 }
 
-function loadUsersMap(forceRefresh, cacheOpt) {
+function encodeUsersSnapshot(map) {
+  const payload = JSON.stringify({ v: 1, ts: Date.now(), map: map });
+  const gzBlob = Utilities.gzip(Utilities.newBlob(payload, 'application/json'));
+  return Utilities.base64Encode(gzBlob.getBytes());
+}
+
+function decodeUsersSnapshot(b64) {
+  if (!b64 || typeof b64 !== 'string') return null;
+  try {
+    const gzBytes = Utilities.base64Decode(b64);
+    const jsonStr = Utilities.ungzip(Utilities.newBlob(gzBytes, 'application/x-gzip')).getDataAsString('UTF-8');
+    const parsed = JSON.parse(jsonStr);
+    if (!parsed || parsed.v !== 1 || !parsed.map || typeof parsed.map !== 'object') return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+function loadUsersMap(forceRefresh, cacheOpt, opts) {
   const cache = cacheOpt || CacheService.getScriptCache();
+  const options = opts || {};
+
   if (!forceRefresh) {
-    try {
-      const cached = cache.get(USERS_CACHE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
+    const rawCached = (options.preloadedUsersRaw !== undefined)
+      ? options.preloadedUsersRaw
+      : cache.get(USERS_CACHE_KEY);
+    if (rawCached) {
+      try {
+        const parsed = JSON.parse(rawCached);
         if (parsed && typeof parsed === 'object') return parsed;
+      } catch (_) {}
+    }
+
+    try {
+      const allProps = PropertiesService.getScriptProperties().getProperties();
+      ensureHmacSecretFromProps(allProps, cache);
+      const snap = decodeUsersSnapshot(allProps[USERS_SNAPSHOT_PROP]);
+      if (snap) {
+        const isFresh = Number.isFinite(snap.ts) && (Date.now() - snap.ts) < (USERS_CACHE_TTL * 1000);
+        if (options.allowStaleSnapshot || isFresh) {
+          try {
+            cache.put(USERS_CACHE_KEY, JSON.stringify(snap.map), USERS_CACHE_TTL);
+          } catch (_) {}
+          return snap.map;
+        }
       }
     } catch (_) {}
   }
@@ -153,15 +217,14 @@ function loadUsersMap(forceRefresh, cacheOpt) {
     cache.put(USERS_RELOAD_GUARD_KEY, '1', USERS_RELOAD_COOLDOWN);
   } catch (_) {}
 
-  return map;
-}
-
-function canForceReloadUsers(cache) {
   try {
-    return !cache.get(USERS_RELOAD_GUARD_KEY);
-  } catch (_) {
-    return true;
-  }
+    const snapB64 = encodeUsersSnapshot(map);
+    if (snapB64.length <= MAX_PROP_VALUE_LEN) {
+      PropertiesService.getScriptProperties().setProperty(USERS_SNAPSHOT_PROP, snapB64);
+    }
+  } catch (_) {}
+
+  return map;
 }
 
 function getLoginFailKey(cleanName) {
@@ -170,77 +233,97 @@ function getLoginFailKey(cleanName) {
   ).slice(0, 24);
 }
 
-function getFailedLoginCount(cache, cleanName) {
+function recordFailedLogin(cache, failKey, currentFailCount) {
   try {
-    return Number(cache.get(getLoginFailKey(cleanName))) || 0;
-  } catch (_) {
-    return 0;
-  }
-}
-
-function recordFailedLogin(cache, cleanName) {
-  try {
-    const key = getLoginFailKey(cleanName);
-    const next = (Number(cache.get(key)) || 0) + 1;
-    cache.put(key, String(next), LOGIN_FAIL_WINDOW_SEC);
+    const next = (Number(currentFailCount) || 0) + 1;
+    cache.put(failKey, String(next), LOGIN_FAIL_WINDOW_SEC);
     return next;
   } catch (_) {
     return 1;
   }
 }
 
-function clearFailedLogin(cache, cleanName) {
-  try {
-    cache.remove(getLoginFailKey(cleanName));
-  } catch (_) {}
-}
-
-function findUser(name, password, requirePassword, cacheOpt) {
+function findUserForLogin(name, password, cache) {
   const cleanName = String(name || '').trim().toLowerCase();
   if (!cleanName) return null;
 
-  const cache = cacheOpt || CacheService.getScriptCache();
+  const failKey = getLoginFailKey(cleanName);
+  let preloadedUsersRaw = null;
+  let failCount = 0;
+  let reloadBlocked = false;
 
-  if (requirePassword && getFailedLoginCount(cache, cleanName) >= LOGIN_MAX_FAILS) {
+  try {
+    const batch = cache.getAll([HMAC_CACHE_KEY, USERS_CACHE_KEY, failKey, USERS_RELOAD_GUARD_KEY]);
+    if (batch) {
+      if (typeof batch[HMAC_CACHE_KEY] === 'string' && batch[HMAC_CACHE_KEY]) {
+        cachedHmacSecret = batch[HMAC_CACHE_KEY];
+      }
+      preloadedUsersRaw = (typeof batch[USERS_CACHE_KEY] === 'string') ? batch[USERS_CACHE_KEY] : null;
+      failCount = Number(batch[failKey]) || 0;
+      reloadBlocked = Boolean(batch[USERS_RELOAD_GUARD_KEY]);
+    }
+  } catch (_) {}
+
+  if (failCount >= LOGIN_MAX_FAILS) {
     const err = Error('Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.');
     err.code = 'RATE_LIMITED';
     throw err;
   }
 
-  let usersMap = loadUsersMap(false, cache);
+  let usersMap = loadUsersMap(false, cache, {
+    preloadedUsersRaw: preloadedUsersRaw,
+    allowStaleSnapshot: true
+  });
   let record = usersMap[cleanName] || null;
 
-  if (!record && requirePassword && canForceReloadUsers(cache)) {
+  if (!record && !reloadBlocked) {
     usersMap = loadUsersMap(true, cache);
     record = usersMap[cleanName] || null;
+    reloadBlocked = true;
   }
 
   if (!record) {
-    if (requirePassword) recordFailedLogin(cache, cleanName);
+    recordFailedLogin(cache, failKey, failCount);
     return null;
   }
 
-  if (requirePassword) {
-    const cleanPwd = String(password || '').trim();
-    if (!cleanPwd) {
-      recordFailedLogin(cache, cleanName);
+  const cleanPwd = String(password || '').trim();
+  if (!cleanPwd) {
+    recordFailedLogin(cache, failKey, failCount);
+    return null;
+  }
+
+  const inputDigest = hashPasswordForCache(cleanPwd, getHmacSecret(cache));
+  if (!record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
+    if (!reloadBlocked) {
+      usersMap = loadUsersMap(true, cache);
+      record = usersMap[cleanName] || null;
+    }
+    if (!record || !record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
+      recordFailedLogin(cache, failKey, failCount);
       return null;
     }
-
-    const inputDigest = hashPasswordForCache(cleanPwd, getHmacSecret(cache));
-    if (!record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
-      if (canForceReloadUsers(cache)) {
-        usersMap = loadUsersMap(true, cache);
-        record = usersMap[cleanName] || null;
-      }
-      if (!record || !record.pwdDigest || !constantTimeEqual(record.pwdDigest, inputDigest)) {
-        recordFailedLogin(cache, cleanName);
-        return null;
-      }
-    }
-
-    clearFailedLogin(cache, cleanName);
   }
+
+  if (failCount > 0) {
+    try {
+      cache.remove(failKey);
+    } catch (_) {}
+  }
+
+  return {
+    username: record.username,
+    isAdmin: Boolean(record.isAdmin)
+  };
+}
+
+function findUserLive(name, cache) {
+  const cleanName = String(name || '').trim().toLowerCase();
+  if (!cleanName) return null;
+
+  const usersMap = loadUsersMap(false, cache, { allowStaleSnapshot: false });
+  const record = usersMap[cleanName] || null;
+  if (!record) return null;
 
   return {
     username: record.username,
@@ -280,7 +363,7 @@ function verifySessionToken(rawToken, checkLiveUser, cacheOpt) {
     return { username: String(claims.u), isAdmin: false };
   }
 
-  return findUser(claims.u, null, false, cacheOpt);
+  return findUserLive(claims.u, cacheOpt);
 }
 
 function doPost(e) {
@@ -308,7 +391,7 @@ function doPost(e) {
       if (!uname || !pwd) {
         return jsonResponse({ status: 'error', message: 'Username atau password salah.' });
       }
-      const userObj = findUser(uname, pwd, true, cache);
+      const userObj = findUserForLogin(uname, pwd, cache);
       if (!userObj) {
         return jsonResponse({ status: 'error', message: 'Username atau password salah.' });
       }
