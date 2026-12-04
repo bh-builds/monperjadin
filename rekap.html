@@ -496,6 +496,7 @@
               statusEl.style.display = 'none';
               tableContainer.style.display = 'block';
               kpiStrip.style.display = '';
+              adjustTableMaxHeight();
             } else {
               cachedJson = null;
             }
@@ -545,6 +546,7 @@
         statusEl.style.display = 'none';
         tableContainer.style.display = 'block';
         kpiStrip.style.display = '';
+        adjustTableMaxHeight();
       } catch (err) {
         if (!cachedJson) {
           statusEl.innerHTML = `<span style="color:#dc2626;">Gagal memuat data: ${escapeHtml(err.message)}. Pastikan Web App Apps Script sudah di-deploy dengan akses "Anyone".</span>`;
@@ -1185,8 +1187,25 @@
         });
       }
 
-      document.getElementById('pivotTable').innerHTML = `${thead}<tbody>${rowsHtml}<tr class="grand-total-row">${footerCells}</tr></tbody>`;
+      document.getElementById('pivotTable').innerHTML = `${thead}<tbody>${rowsHtml}</tbody><tfoot><tr class="grand-total-row">${footerCells}</tr></tfoot>`;
+      requestAnimationFrame(adjustTableMaxHeight);
     }
+
+    function adjustTableMaxHeight() {
+      const tableContainer = document.getElementById('tableContainer');
+      if (!tableContainer || tableContainer.style.display === 'none') return;
+      const rect = tableContainer.getBoundingClientRect();
+      const docTop = rect.top + window.scrollY;
+      const bottomMargin = window.innerWidth <= 768 ? 18 : 38;
+      const minH = window.innerWidth <= 768 ? 260 : 280;
+      const available = Math.max(minH, Math.floor(window.innerHeight - docTop - bottomMargin));
+      tableContainer.style.maxHeight = `${available}px`;
+    }
+
+    window.addEventListener('resize', adjustTableMaxHeight);
+    document.querySelector('.column-disclosure')?.addEventListener('toggle', () => {
+      requestAnimationFrame(adjustTableMaxHeight);
+    });
   </script>
 </body>
 </html>

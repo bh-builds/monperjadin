@@ -37,7 +37,7 @@ body {
   background-color: var(--bg);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .container {
@@ -589,7 +589,7 @@ input[type="date"]:focus {
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   max-height: calc(100vh - 265px);
-  min-height: 320px;
+  min-height: 220px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: #fff;
@@ -622,7 +622,7 @@ input[type="date"]:focus {
   text-align: center;
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 4;
   user-select: none;
 }
 
@@ -698,8 +698,9 @@ th.sortable.active-sort .sort-icon {
 
 #pivotTable th.sticky-col-1 {
   top: 0;
+  left: 0;
   background: var(--header-bg);
-  z-index: 6;
+  z-index: 7;
 }
 
 /* NIP Column (Monospace & Fit Content) */
@@ -782,19 +783,25 @@ td.nip-col {
 }
 
 /* Grand Total Footer */
+#pivotTable tfoot tr.grand-total-row td,
 tr.grand-total-row td {
   font-weight: 700;
   background-color: #e2e8f0 !important;
   color: var(--text-main);
   position: sticky;
   bottom: 0;
-  z-index: 4;
+  z-index: 5;
   border-top: 2px solid var(--primary);
   border-bottom: none;
 }
 
+#pivotTable tfoot tr.grand-total-row td.sticky-col-1,
 tr.grand-total-row td.sticky-col-1 {
-  z-index: 6;
+  position: sticky;
+  left: 0;
+  bottom: 0;
+  z-index: 7;
+  background-color: #e2e8f0 !important;
 }
 
 /* ==========================================================================
