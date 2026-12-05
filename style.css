@@ -1765,6 +1765,22 @@ html.dark .modal-card {
   background: var(--surface-hover);
 }
 
+.detail-table tbody tr.detail-total-row,
+.detail-table tbody tr.detail-total-row:hover {
+  background: var(--table-footer-bg);
+}
+
+.detail-table tbody tr.detail-total-row td {
+  background: var(--table-footer-bg);
+  color: var(--text-main);
+  font-weight: 700;
+  border-top: 2px solid var(--brand-teal);
+}
+
+html.dark .detail-table tbody tr.detail-total-row td {
+  border-top-color: var(--brand-cyan);
+}
+
 .lokus-badge {
   display: inline-block;
   padding: 2px 8px;
