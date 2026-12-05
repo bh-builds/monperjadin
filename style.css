@@ -238,13 +238,17 @@ html.dark .brand-accent {
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
+  border: none;
+  background: transparent;
   border-radius: var(--radius-sm);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -1668,7 +1672,7 @@ html.dark .modal-card {
   color: var(--text-muted);
 }
 
-#modalParticipantNip {
+#detailModalSubtitle.is-mono {
   font-family: var(--font-mono);
 }
 

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="./style.css">
   <script src="./auth.js"></script>
   <script>
-    window.MonAuth.redirectIfAuthenticated('./rekap.html');
+    window.MonAuth.redirectIfAuthenticated('./monperjadin.html');
   </script>
 </head>
 
@@ -144,7 +144,7 @@
           exp: result.user.exp
         });
 
-        window.location.replace('./rekap.html');
+        window.location.replace('./monperjadin.html');
       } catch (err) {
         errorEl.textContent = err.message || 'Gagal masuk ke sistem.';
         errorEl.style.display = 'block';
@@ -158,7 +158,7 @@
     });
 
     window.addEventListener('pageshow', () => {
-      window.MonAuth.redirectIfAuthenticated('./rekap.html');
+      window.MonAuth.redirectIfAuthenticated('./monperjadin.html');
     });
   </script>
 </body>

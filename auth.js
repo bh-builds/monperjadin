@@ -142,7 +142,7 @@
   }
 
   function redirectIfAuthenticated(appPath) {
-    const targetApp = appPath || './rekap.html';
+    const targetApp = appPath || './monperjadin.html';
     const session = getSession();
     if (session) {
       global.location.replace(targetApp);
