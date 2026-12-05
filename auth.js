@@ -247,6 +247,61 @@
     }
   }
 
+  const THEME_STORAGE_KEY = 'monperjadin_theme';
+
+  function getPreferredTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (_) {}
+    if (global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
+  }
+
+  function syncThemeButtons(theme) {
+    if (!global.document) return;
+    const buttons = global.document.querySelectorAll('[data-theme-choice]');
+    for (let i = 0; i < buttons.length; i++) {
+      const btn = buttons[i];
+      const isMatch = btn.getAttribute('data-theme-choice') === theme;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    }
+  }
+
+  function applyTheme(theme) {
+    if (!global.document || !global.document.documentElement) return theme;
+    const resolved = theme === 'dark' ? 'dark' : 'light';
+    const root = global.document.documentElement;
+    root.classList.toggle('dark', resolved === 'dark');
+    root.style.colorScheme = resolved;
+    syncThemeButtons(resolved);
+    return resolved;
+  }
+
+  function setTheme(theme) {
+    const resolved = applyTheme(theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch (_) {}
+    return resolved;
+  }
+
+  function toggleTheme() {
+    const isDark = global.document && global.document.documentElement.classList.contains('dark');
+    return setTheme(isDark ? 'light' : 'dark');
+  }
+
+  applyTheme(getPreferredTheme());
+
+  if (global.document) {
+    global.document.addEventListener('DOMContentLoaded', function () {
+      syncThemeButtons(getPreferredTheme());
+    });
+  }
+
   global.addEventListener('storage', function (e) {
     if (e.key === SESSION_STORAGE_KEY && !e.newValue) {
       deleteCookie(COOKIE_NAME);
@@ -255,7 +310,18 @@
         global.location.replace('./login.html');
       }
     }
+    if (e.key === THEME_STORAGE_KEY) {
+      applyTheme(getPreferredTheme());
+    }
   });
+
+  global.MonTheme = {
+    STORAGE_KEY: THEME_STORAGE_KEY,
+    getTheme: getPreferredTheme,
+    setTheme: setTheme,
+    toggleTheme: toggleTheme,
+    syncButtons: syncThemeButtons
+  };
 
   global.MonAuth = {
     API_URL: API_URL,

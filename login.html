@@ -9,7 +9,17 @@
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('monperjadin_theme');
+        var isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
   <script src="./auth.js"></script>
   <script>
@@ -19,12 +29,21 @@
 
 <body>
   <div class="login-gate" id="loginGate">
+    <div class="theme-toggle-group login-theme-float" role="group" aria-label="Pilih tema tampilan">
+      <button type="button" class="theme-toggle-btn" data-theme-choice="light" onclick="window.MonTheme.setTheme('light')" title="Mode Terang" aria-label="Mode Terang" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+      <button type="button" class="theme-toggle-btn" data-theme-choice="dark" onclick="window.MonTheme.setTheme('dark')" title="Mode Gelap" aria-label="Mode Gelap" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </button>
+    </div>
+
     <div class="login-card">
       <div class="login-brand">
         <img src="./favicon.png" alt="Logo Kemenkes" class="login-logo">
-        <div>
-          <h1>Monitoring Perjalanan Dinas</h1>
-          <span class="unit-tag">Dit Prodis Alkes</span>
+        <div class="brand-text">
+          <h1>Mon<span class="brand-accent">Perjadin</span></h1>
+          <span class="brand-subtitle">Dit Prodis Alkes</span>
         </div>
       </div>
       <p class="login-subtitle">Silakan masuk menggunakan akun Anda untuk mengakses data rekapitulasi dan kalender perjalanan dinas.</p>
