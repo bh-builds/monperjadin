@@ -45,18 +45,22 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.ping === '1') {
     try {
       const cache = CacheService.getScriptCache();
-      const batch = cache.getAll([HMAC_CACHE_KEY, USERS_CACHE_KEY, DATA_CACHE_KEY]);
+      const batch = cache.getAll([HMAC_CACHE_KEY, USERS_CACHE_KEY]);
       if (batch && typeof batch[HMAC_CACHE_KEY] === 'string' && batch[HMAC_CACHE_KEY]) {
         cachedHmacSecret = batch[HMAC_CACHE_KEY];
       }
-      if (!batch || typeof batch[USERS_CACHE_KEY] !== 'string' || !batch[USERS_CACHE_KEY]) {
-        loadUsersMap(false, cache, {
-          preloadedUsersRaw: null,
-          allowStaleSnapshot: true
-        });
-      }
-      if (!batch || typeof batch[DATA_CACHE_KEY] !== 'string' || !batch[DATA_CACHE_KEY]) {
-        readData(false, cache, null);
+      if (!batch || !batch[HMAC_CACHE_KEY] || !batch[USERS_CACHE_KEY]) {
+        const allProps = PropertiesService.getScriptProperties().getProperties();
+        if (allProps[HMAC_SECRET_PROP] && !cachedHmacSecret) {
+          cachedHmacSecret = allProps[HMAC_SECRET_PROP];
+          cache.put(HMAC_CACHE_KEY, cachedHmacSecret, HMAC_CACHE_TTL);
+        }
+        if (!batch || !batch[USERS_CACHE_KEY]) {
+          const snap = decodeUsersSnapshot(allProps[USERS_SNAPSHOT_PROP]);
+          if (snap && Number.isFinite(snap.ts) && (Date.now() - snap.ts) < (USERS_CACHE_TTL * 1000)) {
+            cache.put(USERS_CACHE_KEY, JSON.stringify(snap.map), USERS_CACHE_TTL);
+          }
+        }
       }
     } catch (_) {}
     return jsonResponse({ status: 'ok', ts: Date.now() });
@@ -73,6 +77,27 @@ function getBookAndSheet(spreadsheetId, sheetName) {
   const s = ss.getSheetByName(sheetName);
   if (!s) throw Error('Sheet tidak ditemukan: ' + sheetName);
   return { ss: ss, sheet: s };
+}
+
+function getPopulatedRows(sheet, maxCols, keyColOneBased, scanThreshold) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  let rowCount = lastRow - 1;
+  if (rowCount > (scanThreshold || 3000)) {
+    const keyVals = sheet.getRange(2, keyColOneBased, rowCount, 1).getValues();
+    let lastNonEmpty = -1;
+    for (let i = keyVals.length - 1; i >= 0; i--) {
+      if (String(keyVals[i][0] || '').trim() !== '') {
+        lastNonEmpty = i;
+        break;
+      }
+    }
+    if (lastNonEmpty < 0) return [];
+    rowCount = lastNonEmpty + 1;
+  }
+
+  return sheet.getRange(2, 1, rowCount, maxCols).getValues();
 }
 
 function ensureHmacSecretFromProps(allProps, cache) {
@@ -197,14 +222,15 @@ function loadUsersMap(forceRefresh, cacheOpt, opts) {
 
   const secret = getHmacSecret(cache);
   const s = getBookAndSheet(USERS_SPREADSHEET_ID, USERS_SHEET_NAME).sheet;
-  const rows = s.getDataRange().getDisplayValues();
+  const rows = getPopulatedRows(s, 3, 1, 500);
   const map = {};
 
-  for (let i = 1; i < rows.length; i++) {
+  for (let i = 0; i < rows.length; i++) {
     const rawUser = String(rows[i][0] || '').trim();
     if (!rawUser) continue;
     const key = rawUser.toLowerCase();
-    const rawPwd = String(rows[i][1] || '').trim();
+    const rawPwdCell = rows[i][1];
+    const rawPwd = (rawPwdCell === null || rawPwdCell === undefined) ? '' : String(rawPwdCell).trim();
     map[key] = {
       username: rawUser,
       pwdDigest: rawPwd ? hashPasswordForCache(rawPwd, secret) : '',
@@ -455,7 +481,7 @@ function doPost(e) {
     }
 
     const lock = LockService.getScriptLock();
-    if (!lock.tryLock(15000)) {
+    if (!lock.tryLock(8000)) {
       throw Error('Server sibuk. Muat ulang sebelum mencoba lagi.');
     }
     try {
@@ -491,14 +517,14 @@ function buildDataPayload(existingSheet, existingTz) {
     tz = s.getParent().getSpreadsheetTimeZone();
   }
 
-  const rows = s.getDataRange().getValues();
+  const rows = getPopulatedRows(s, 12, 2, 3000);
   const data = [];
 
-  if (rows.length > 1) {
+  if (rows.length > 0) {
     const tzOffsetMs = getTzOffsetMs(tz);
     const tmpDate = new Date(0);
 
-    for (let i = 1; i < rows.length; i++) {
+    for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       const nama = String(r[1] || '').trim();
       if (!nama) continue;
@@ -530,7 +556,7 @@ function buildDataPayload(existingSheet, existingTz) {
       }
 
       data.push([
-        r[0] || i,
+        r[0] || (i + 1),
         nama,
         String(r[2] || '').trim(),
         berangkatStr,
@@ -543,7 +569,7 @@ function buildDataPayload(existingSheet, existingTz) {
         String(r[10] || '').trim(),
         Number(r[11]) || 0,
         helperMonth,
-        i + 1
+        i + 2
       ]);
     }
   }
@@ -640,7 +666,11 @@ function readData(forceRefresh, cacheOpt, preloadedDataRaw) {
   }
 
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(15000)) {
+  if (!lock.tryLock(8000)) {
+    if (!forceRefresh) {
+      const cachedAfterWait = decodeCachedRawJson(cache);
+      if (cachedAfterWait) return cachedAfterWait;
+    }
     throw Error('Server sibuk. Silakan coba lagi.');
   }
   try {

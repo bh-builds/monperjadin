@@ -75,8 +75,18 @@
     }
 
     function prewarmPing() {
-      fetch(`${API_URL}?ping=1`, { method: 'GET', redirect: 'follow', cache: 'no-store' })
-        .catch(() => {});
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+      fetch(`${API_URL}?ping=1`, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      })
+        .catch(() => {})
+        .finally(() => {
+          if (timerId) clearTimeout(timerId);
+        });
     }
 
     async function handleLoginSubmit(e) {

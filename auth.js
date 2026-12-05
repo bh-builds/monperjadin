@@ -8,7 +8,7 @@
   const LEGACY_CACHE_KEYS = ['monperjadin_data_v2'];
   const DEFAULT_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
   const EXPIRY_BUFFER_MS = 60 * 1000;        // 60 seconds safety margin
-  const DEFAULT_TIMEOUT_MS = 12000;          // 12 seconds per attempt
+  const DEFAULT_TIMEOUT_MS = 25000;          // 25 seconds per attempt (Apps Script cold start + 302)
 
   function readCookie(name) {
     try {
@@ -180,7 +180,14 @@
         throw httpErr;
       }
 
-      return await response.json();
+      const rawText = await response.text();
+      try {
+        return JSON.parse(rawText);
+      } catch (_) {
+        const parseErr = new Error('Respons server tidak valid. Coba beberapa saat lagi.');
+        parseErr.retryable = true;
+        throw parseErr;
+      }
     } catch (err) {
       if (err && err.name === 'AbortError') {
         const timeoutErr = new Error('Koneksi ke server habis waktu (timeout).');
@@ -235,7 +242,7 @@
         if (typeof opts.onRetry === 'function') {
           try { opts.onRetry(attempt); } catch (_) {}
         }
-        await sleep(550 * attempt);
+        await sleep(900 * attempt);
       }
     }
   }
