@@ -23,7 +23,7 @@
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -285,6 +285,13 @@
     </section>
 
     <div id="status"><div class="spinner"></div><span>Memuat data spreadsheet...</span></div>
+
+    <footer class="site-footer" id="siteFooter">
+      <p class="site-footer-text">
+        MonPerjadin — Direktorat Produksi dan Distribusi Alat Kesehatan<br>
+        build by Budi Hermawan · © 2026
+      </p>
+    </footer>
   </main>
 
   <!-- Unified Detail Modal (Participant Detail from Rekap & Day Detail from Kalender) -->
@@ -1075,7 +1082,9 @@
       if (!tableContainer || tableContainer.style.display === 'none') return;
       const rect = tableContainer.getBoundingClientRect();
       const docTop = rect.top + window.scrollY;
-      const bottomMargin = window.innerWidth <= 768 ? 16 : 28;
+      const footerEl = document.getElementById('siteFooter');
+      const footerReserve = footerEl ? (footerEl.offsetHeight + 18) : 0;
+      const bottomMargin = (window.innerWidth <= 768 ? 16 : 24) + footerReserve;
       const minH = window.innerWidth <= 768 ? 240 : 280;
       const available = Math.max(minH, Math.floor(window.innerHeight - docTop - bottomMargin));
       tableContainer.style.maxHeight = `${available}px`;

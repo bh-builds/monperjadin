@@ -1740,6 +1740,7 @@ html.dark .modal-card {
 .detail-table th {
   background: var(--table-header-bg);
   color: var(--text-secondary);
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -1754,6 +1755,9 @@ html.dark .modal-card {
 .detail-table th.num,
 .detail-table td.num {
   text-align: right;
+}
+
+.detail-table td.num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -2277,6 +2281,28 @@ html.dark .login-submit-btn:hover {
   border-width: 2px;
   border-color: rgba(255, 255, 255, 0.35);
   border-top-color: #ffffff;
+}
+
+/* ==========================================================================
+   Subtle Dashboard Footer
+   ========================================================================== */
+.site-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.site-footer-text {
+  margin: 0;
+  font-family: 'Barlow Condensed', var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--text-muted);
+  opacity: 0.78;
 }
 
 /* ==========================================================================
