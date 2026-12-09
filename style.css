@@ -1577,6 +1577,52 @@ html.dark .cal-day.today .day-num {
   border-radius: var(--radius-lg);
 }
 
+#status.is-error {
+  flex-direction: column;
+  gap: 14px;
+  padding: 36px 20px;
+}
+
+.status-error-msg {
+  max-width: 520px;
+  line-height: 1.55;
+  color: var(--danger-text);
+  font-weight: 500;
+}
+
+.status-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  min-height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-teal);
+  background: var(--brand-teal);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.status-retry-btn:hover {
+  background: var(--brand-teal-hover);
+  border-color: var(--brand-teal-hover);
+}
+
+html.dark .status-retry-btn:hover {
+  background: var(--brand-cyan);
+  border-color: var(--brand-cyan);
+  color: #020617;
+}
+
+.refresh-btn.is-loading .ui-icon {
+  animation: spin 0.85s linear infinite;
+}
+
 .spinner {
   width: 18px;
   height: 18px;

@@ -692,9 +692,15 @@
     /* ========================================================================
        Unified Data Fetch & Cross-Tab Hydration
        ======================================================================== */
+    let activeReadPromise = null;
+    let activeReadForce = false;
+    let readSequence = 0;
+
     function showLoadedContainers() {
       hasLoadedData = true;
-      document.getElementById('status').style.display = 'none';
+      const statusEl = document.getElementById('status');
+      statusEl.classList.remove('is-error');
+      statusEl.style.display = 'none';
       document.getElementById('rekapKpiStrip').style.display = '';
       document.getElementById('rekapTableContainer').style.display = 'block';
       document.getElementById('calKpiStrip').style.display = '';
@@ -741,12 +747,18 @@
       }
     }
 
-    async function fetchSheetData(forceRefresh = false) {
+    function fetchSheetData(forceRefresh = false) {
+      const isForced = Boolean(forceRefresh);
+      if (activeReadPromise && (!isForced || activeReadForce)) {
+        return activeReadPromise;
+      }
+
       const statusEl = document.getElementById('status');
       const refreshBtn = document.getElementById('refreshBtn');
+      const mySeq = ++readSequence;
 
       let cachedJson = null;
-      if (!forceRefresh) {
+      if (!isForced) {
         try {
           cachedJson = localStorage.getItem(STORAGE_CACHE_KEY);
           if (cachedJson) {
@@ -764,51 +776,78 @@
         }
       }
 
-      if (!cachedJson) {
+      const baselineJson = cachedJson || (hasLoadedData ? JSON.stringify(rawData) : null);
+
+      if (!hasLoadedData) {
+        statusEl.classList.remove('is-error');
         statusEl.style.display = 'flex';
         statusEl.innerHTML = '<div class="spinner"></div><span>Memuat data spreadsheet...</span>';
         hideDataContainersForLoad();
       }
 
       refreshBtn.disabled = true;
+      refreshBtn.classList.add('is-loading');
+      activeReadForce = isForced;
 
-      try {
-        const result = await window.MonAuth.apiPost(
-          'read',
-          { nocache: Boolean(forceRefresh) },
-          {
-            retries: 1,
-            onRetry: () => {
-              if (!cachedJson) {
-                statusEl.innerHTML = '<div class="spinner"></div><span>Menghubungkan ulang ke server...</span>';
+      const runPromise = (async () => {
+        try {
+          const result = await window.MonAuth.apiPost(
+            'read',
+            { nocache: isForced },
+            {
+              retries: 2,
+              onRetry: (attempt, maxAttempts) => {
+                if (mySeq === readSequence && !hasLoadedData) {
+                  statusEl.classList.remove('is-error');
+                  statusEl.innerHTML = `<div class="spinner"></div><span>Menghubungkan ulang ke server (${attempt + 1}/${maxAttempts})...</span>`;
+                }
               }
             }
+          );
+
+          if (mySeq !== readSequence) return;
+          if (!result || result.status !== 'success') {
+            throw new Error((result && result.message) || 'Gagal memproses data');
           }
-        );
-        if (!result || result.status !== 'success') {
-          throw new Error((result && result.message) || 'Gagal memproses data');
-        }
 
-        const freshRows = normalizePayload(result);
-        const freshJson = JSON.stringify(freshRows);
+          const freshRows = normalizePayload(result);
+          const freshJson = JSON.stringify(freshRows);
 
-        if (freshJson !== cachedJson) {
-          try {
-            localStorage.setItem(STORAGE_CACHE_KEY, freshJson);
-          } catch (_) {}
-          hydrateAll(freshRows);
-        }
+          if (freshJson !== baselineJson || !hasLoadedData) {
+            try {
+              localStorage.setItem(STORAGE_CACHE_KEY, freshJson);
+            } catch (_) {}
+            hydrateAll(freshRows);
+          }
 
-        showLoadedContainers();
-      } catch (err) {
-        if (!cachedJson) {
-          statusEl.innerHTML = `<span style="color:var(--danger-text);">Gagal memuat data: ${escapeHtml(err.message)}. Pastikan Web App Apps Script sudah di-deploy dengan akses "Anyone".</span>`;
-        } else {
-          showToast(err.message || 'Gagal menyegarkan data.', 'warning');
+          showLoadedContainers();
+        } catch (err) {
+          if (mySeq !== readSequence) return;
+          const errMsg = (err && err.message) || 'Gagal memuat data.';
+          if (!hasLoadedData) {
+            statusEl.classList.add('is-error');
+            statusEl.style.display = 'flex';
+            statusEl.innerHTML = `
+              <span class="status-error-msg">Gagal memuat data: ${escapeHtml(errMsg)}</span>
+              <button type="button" class="status-retry-btn" onclick="fetchSheetData(false)">
+                <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Coba Lagi</span>
+              </button>`;
+          } else {
+            showToast(errMsg, 'warning');
+          }
+        } finally {
+          if (mySeq === readSequence) {
+            refreshBtn.disabled = false;
+            refreshBtn.classList.remove('is-loading');
+            activeReadPromise = null;
+            activeReadForce = false;
+          }
         }
-      } finally {
-        refreshBtn.disabled = false;
-      }
+      })();
+
+      activeReadPromise = runPromise;
+      return runPromise;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -819,8 +858,17 @@
       fetchSheetData(false);
     });
 
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('online', () => {
+      if (currentUser && !hasLoadedData && !activeReadPromise) {
+        fetchSheetData(false);
+      }
+    });
+
+    window.addEventListener('pageshow', (e) => {
       currentUser = window.MonAuth.requireAuth('./login.html');
+      if (currentUser && e.persisted && !hasLoadedData && !activeReadPromise) {
+        fetchSheetData(false);
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1779,7 +1827,7 @@
               representatif: parseCurrencyInput(document.getElementById('editRepresentatif').value)
             }
           },
-          { retries: 0 }
+          { retries: 0, timeoutMs: 35000 }
         );
         if (!result || result.status !== 'success') {
           throw new Error((result && result.message) || 'Gagal memperbarui data.');
@@ -1858,7 +1906,7 @@
               originalNama: activeDeleteTrip.nama
             }
           },
-          { retries: 0 }
+          { retries: 0, timeoutMs: 35000 }
         );
         if (!result || result.status !== 'success') {
           throw new Error((result && result.message) || 'Gagal menghapus data.');

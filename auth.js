@@ -9,6 +9,28 @@
   const DEFAULT_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
   const EXPIRY_BUFFER_MS = 60 * 1000;        // 60 seconds safety margin
   const DEFAULT_TIMEOUT_MS = 25000;          // 25 seconds per attempt (Apps Script cold start + 302)
+  const MUTATION_TIMEOUT_MS = 35000;         // 35 seconds for write operations
+  const PREWARM_TIMEOUT_MS = 15000;          // 15 seconds for cold-start warm-up ping
+  const PREWARM_COOLDOWN_MS = 45000;         // Avoid redundant prewarms within 45s
+
+  let activePrewarmPromise = null;
+  let lastPrewarmOkAt = 0;
+
+  function isEmbeddedHttps() {
+    try {
+      return Boolean(global.location && global.location.protocol === 'https:' && global.self !== global.top);
+    } catch (_) {
+      return Boolean(global.location && global.location.protocol === 'https:');
+    }
+  }
+
+  function getCookieFlags() {
+    const isHttps = Boolean(global.location && global.location.protocol === 'https:');
+    if (isEmbeddedHttps()) {
+      return '; SameSite=None; Secure; Partitioned';
+    }
+    return '; SameSite=Lax' + (isHttps ? '; Secure' : '');
+  }
 
   function readCookie(name) {
     try {
@@ -26,17 +48,15 @@
 
   function writeCookie(name, value, maxAgeSeconds) {
     try {
-      const secureFlag = (global.location && global.location.protocol === 'https:') ? '; Secure' : '';
       const maxAge = Math.max(0, Math.floor(maxAgeSeconds));
       const expiresUtc = new Date(Date.now() + maxAge * 1000).toUTCString();
-      document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; expires=${expiresUtc}; path=/; SameSite=Lax${secureFlag}`;
+      document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; expires=${expiresUtc}; path=/${getCookieFlags()}`;
     } catch (_) {}
   }
 
   function deleteCookie(name) {
     try {
-      const secureFlag = (global.location && global.location.protocol === 'https:') ? '; Secure' : '';
-      document.cookie = `${encodeURIComponent(name)}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax${secureFlag}`;
+      document.cookie = `${encodeURIComponent(name)}=; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${getCookieFlags()}`;
     } catch (_) {}
   }
 
@@ -160,9 +180,71 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  function isOffline() {
+    return Boolean(global.navigator && global.navigator.onLine === false);
+  }
+
+  function isNetworkError(err) {
+    if (!err) return false;
+    if (err instanceof TypeError) return true;
+    const name = String(err.name || '');
+    const msg = String(err.message || '');
+    return name === 'TypeError' ||
+      name === 'NetworkError' ||
+      /failed to fetch|load failed|networkerror|network request failed|connection/i.test(msg);
+  }
+
+  function computeBackoffMs(attempt) {
+    const base = 750 * Math.pow(2, Math.max(0, attempt - 1));
+    const jitter = Math.floor(Math.random() * 350);
+    return base + jitter;
+  }
+
+  async function prewarm(timeoutMs) {
+    if (isOffline()) return false;
+    if (lastPrewarmOkAt && (Date.now() - lastPrewarmOkAt) < PREWARM_COOLDOWN_MS) {
+      return true;
+    }
+    if (activePrewarmPromise) return activePrewarmPromise;
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timerId = controller ? setTimeout(() => controller.abort(), Number(timeoutMs) || PREWARM_TIMEOUT_MS) : null;
+
+    activePrewarmPromise = fetch(`${API_URL}?ping=1`, {
+      method: 'GET',
+      redirect: 'follow',
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        if (res && res.ok) {
+          lastPrewarmOkAt = Date.now();
+          return true;
+        }
+        return false;
+      })
+      .catch(function () {
+        return false;
+      })
+      .finally(function () {
+        if (timerId) clearTimeout(timerId);
+        activePrewarmPromise = null;
+      });
+
+    return activePrewarmPromise;
+  }
+
   async function singlePostRequest(payload, timeoutMs) {
-    const controller = new AbortController();
-    const timerId = setTimeout(() => controller.abort(), timeoutMs || DEFAULT_TIMEOUT_MS);
+    if (isOffline()) {
+      const offlineErr = new Error('Perangkat sedang offline. Periksa koneksi internet Anda.');
+      offlineErr.retryable = false;
+      offlineErr.code = 'OFFLINE';
+      throw offlineErr;
+    }
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs || DEFAULT_TIMEOUT_MS) : null;
 
     try {
       const response = await fetch(API_URL, {
@@ -171,16 +253,23 @@
         body: JSON.stringify(payload),
         redirect: 'follow',
         cache: 'no-store',
-        signal: controller.signal
+        credentials: 'omit',
+        signal: controller ? controller.signal : undefined
       });
 
       if (!response.ok) {
         const httpErr = new Error('Kesalahan HTTP ' + response.status);
-        httpErr.retryable = response.status >= 500 || response.status === 429;
+        httpErr.retryable = response.status === 408 || response.status === 429 || response.status >= 500;
         throw httpErr;
       }
 
       const rawText = await response.text();
+      if (!rawText || !rawText.trim()) {
+        const emptyErr = new Error('Respons server kosong. Coba beberapa saat lagi.');
+        emptyErr.retryable = true;
+        throw emptyErr;
+      }
+
       try {
         return JSON.parse(rawText);
       } catch (_) {
@@ -189,28 +278,39 @@
         throw parseErr;
       }
     } catch (err) {
+      if (err && err.code === 'OFFLINE') throw err;
       if (err && err.name === 'AbortError') {
         const timeoutErr = new Error('Koneksi ke server habis waktu (timeout).');
         timeoutErr.retryable = true;
+        timeoutErr.code = 'TIMEOUT';
         throw timeoutErr;
       }
-      if (err instanceof TypeError) {
+      if (isNetworkError(err)) {
+        if (isOffline()) {
+          const offlineErr = new Error('Perangkat sedang offline. Periksa koneksi internet Anda.');
+          offlineErr.retryable = false;
+          offlineErr.code = 'OFFLINE';
+          throw offlineErr;
+        }
         const netErr = new Error('Koneksi terputus saat menghubungi server.');
         netErr.retryable = true;
+        netErr.code = 'NETWORK';
         throw netErr;
       }
       throw err;
     } finally {
-      clearTimeout(timerId);
+      if (timerId) clearTimeout(timerId);
     }
   }
 
   async function apiPost(action, extraBody, options) {
     const opts = options || {};
     const skipAuth = Boolean(opts.skipAuth);
-    const retries = Number.isInteger(opts.retries) ? opts.retries : 1;
-    const timeoutMs = Number(opts.timeoutMs) || DEFAULT_TIMEOUT_MS;
+    const retries = Number.isInteger(opts.retries) ? opts.retries : 2;
+    const defaultTimeout = (action === 'update' || action === 'delete') ? MUTATION_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
+    const timeoutMs = Number(opts.timeoutMs) || defaultTimeout;
     const loginPath = opts.loginPath || './login.html';
+    const maxAttempts = retries + 1;
 
     let payload = Object.assign({ action: action }, extraBody || {});
 
@@ -236,13 +336,19 @@
         }
         return result;
       } catch (err) {
-        if (err && err.code === 'AUTH_EXPIRED') throw err;
-        if (!err || !err.retryable || attempt >= retries) throw err;
+        if (err && (err.code === 'AUTH_EXPIRED' || err.code === 'OFFLINE')) throw err;
+        if (!err || !err.retryable || attempt >= retries || isOffline()) throw err;
         attempt += 1;
         if (typeof opts.onRetry === 'function') {
-          try { opts.onRetry(attempt); } catch (_) {}
+          try { opts.onRetry(attempt, maxAttempts, err); } catch (_) {}
         }
-        await sleep(900 * attempt);
+        await sleep(computeBackoffMs(attempt));
+        if (isOffline()) {
+          const offlineErr = new Error('Perangkat sedang offline. Periksa koneksi internet Anda.');
+          offlineErr.retryable = false;
+          offlineErr.code = 'OFFLINE';
+          throw offlineErr;
+        }
       }
     }
   }
@@ -332,6 +438,7 @@
     requireAuth: requireAuth,
     redirectIfAuthenticated: redirectIfAuthenticated,
     logout: logout,
+    prewarm: prewarm,
     apiPost: apiPost
   };
 })(window);

@@ -93,23 +93,18 @@
       }
     }
 
+    let isSubmitting = false;
+
     function prewarmPing() {
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timerId = controller ? setTimeout(() => controller.abort(), 8000) : null;
-      fetch(`${API_URL}?ping=1`, {
-        method: 'GET',
-        redirect: 'follow',
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined
-      })
-        .catch(() => {})
-        .finally(() => {
-          if (timerId) clearTimeout(timerId);
-        });
+      if (window.MonAuth && typeof window.MonAuth.prewarm === 'function') {
+        window.MonAuth.prewarm();
+      }
     }
 
     async function handleLoginSubmit(e) {
       e.preventDefault();
+      if (isSubmitting) return;
+
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
       const errorEl = document.getElementById('loginError');
@@ -117,6 +112,7 @@
 
       errorEl.style.display = 'none';
       errorEl.textContent = '';
+      isSubmitting = true;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<div class="spinner btn-spinner"></div><span>Memverifikasi...</span>';
 
@@ -126,9 +122,9 @@
           { username, password },
           {
             skipAuth: true,
-            retries: 1,
-            onRetry: () => {
-              submitBtn.innerHTML = '<div class="spinner btn-spinner"></div><span>Menghubungkan ulang...</span>';
+            retries: 2,
+            onRetry: (attempt, maxAttempts) => {
+              submitBtn.innerHTML = `<div class="spinner btn-spinner"></div><span>Menghubungkan ulang (${attempt + 1}/${maxAttempts})...</span>`;
             }
           }
         );
@@ -146,14 +142,19 @@
 
         window.location.replace('./monperjadin.html');
       } catch (err) {
-        errorEl.textContent = err.message || 'Gagal masuk ke sistem.';
+        errorEl.textContent = (err && err.message) || 'Gagal masuk ke sistem.';
         errorEl.style.display = 'block';
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<span>Masuk</span>';
+        isSubmitting = false;
       }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      prewarmPing();
+    });
+
+    window.addEventListener('online', () => {
       prewarmPing();
     });
 
