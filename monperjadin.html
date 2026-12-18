@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=refresh-spin">
 </head>
 
 <body>
@@ -571,12 +571,16 @@
       setMobileMenuOpen(!panel.classList.contains('is-open'));
     }
 
+    let closeMenuAfterRefresh = false;
+
     function closeMobileMenu() {
+      closeMenuAfterRefresh = false;
       setMobileMenuOpen(false);
     }
 
     function handleRefreshClick() {
-      closeMobileMenu();
+      const panel = document.getElementById('headerMenuPanel');
+      closeMenuAfterRefresh = Boolean(panel && panel.classList.contains('is-open'));
       fetchSheetData(true);
     }
 
@@ -854,6 +858,7 @@
 
       const spinStart = Date.now();
       refreshBtn.disabled = true;
+      refreshBtn.setAttribute('aria-busy', 'true');
       refreshBtn.classList.add('is-loading');
       activeReadForce = isForced;
 
@@ -908,10 +913,15 @@
           if (mySeq === readSequence) {
             const elapsed = Date.now() - spinStart;
             const remaining = isForced ? Math.max(0, 800 - elapsed) : 0;
+            const shouldCloseMenu = isForced && closeMenuAfterRefresh;
             const finishRefreshUi = () => {
               if (mySeq !== readSequence) return;
               refreshBtn.disabled = false;
+              refreshBtn.removeAttribute('aria-busy');
               refreshBtn.classList.remove('is-loading');
+              if (shouldCloseMenu && closeMenuAfterRefresh) {
+                closeMobileMenu();
+              }
             };
             if (remaining > 0) {
               setTimeout(finishRefreshUi, remaining);
