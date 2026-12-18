@@ -852,6 +852,7 @@
         hideDataContainersForLoad();
       }
 
+      const spinStart = Date.now();
       refreshBtn.disabled = true;
       refreshBtn.classList.add('is-loading');
       activeReadForce = isForced;
@@ -905,8 +906,18 @@
           }
         } finally {
           if (mySeq === readSequence) {
-            refreshBtn.disabled = false;
-            refreshBtn.classList.remove('is-loading');
+            const elapsed = Date.now() - spinStart;
+            const remaining = isForced ? Math.max(0, 800 - elapsed) : 0;
+            const finishRefreshUi = () => {
+              if (mySeq !== readSequence) return;
+              refreshBtn.disabled = false;
+              refreshBtn.classList.remove('is-loading');
+            };
+            if (remaining > 0) {
+              setTimeout(finishRefreshUi, remaining);
+            } else {
+              finishRefreshUi();
+            }
             activeReadPromise = null;
             activeReadForce = false;
           }

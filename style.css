@@ -439,8 +439,13 @@ html.dark button.refresh-btn:hover {
   color: #020617;
 }
 
+button.refresh-btn .ui-icon {
+  transform-origin: center;
+  flex-shrink: 0;
+}
+
 button.refresh-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.72;
   cursor: wait;
 }
 
@@ -1749,8 +1754,11 @@ html.dark .status-retry-btn:hover {
   color: #020617;
 }
 
-.refresh-btn.is-loading .ui-icon {
-  animation: spin 0.85s linear infinite;
+.refresh-btn.is-loading .ui-icon,
+#refreshBtn.is-loading svg.ui-icon {
+  animation: spin 0.8s linear infinite;
+  transform-origin: center;
+  will-change: transform;
 }
 
 .spinner {
@@ -1764,6 +1772,7 @@ html.dark .status-retry-btn:hover {
 }
 
 @keyframes spin {
+  from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
