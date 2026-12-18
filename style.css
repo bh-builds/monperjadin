@@ -41,6 +41,7 @@
   --table-total-group-bg: #eef9f2;
   --table-total-col-bg: #f8fafc;
   --table-footer-bg: #e2e8f0;
+  --table-row-hover: #ebf4f4;
   --input-bg: #ffffff;
 
   --text-main: #0f172a;
@@ -98,6 +99,7 @@ html.dark {
   --table-total-group-bg: #112a22;
   --table-total-col-bg: #162033;
   --table-footer-bg: #1e293b;
+  --table-row-hover: #0e2a3c;
   --input-bg: #0f172a;
 
   --text-main: #f1f5f9;
@@ -151,33 +153,33 @@ html.dark .site-header {
 .header-inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 24px;
-  height: 64px;
+  padding: 0 18px;
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
 .brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   flex-shrink: 0;
   min-width: 0;
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   flex-shrink: 0;
   transition: transform 0.15s ease;
@@ -236,13 +238,13 @@ html.dark .brand-accent {
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   border: none;
   background: transparent;
   border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   text-decoration: none;
@@ -265,7 +267,7 @@ html.dark .brand-accent {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -274,7 +276,7 @@ html.dark .brand-accent {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface-subtle);
@@ -285,8 +287,8 @@ html.dark .brand-accent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   border: none;
   background: transparent;
@@ -316,9 +318,9 @@ button.nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 7px 14px;
-  min-height: 36px;
+  gap: 5px;
+  padding: 5px 11px;
+  min-height: 32px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -357,7 +359,7 @@ button.nav-btn {
   background: var(--surface);
   color: var(--text-secondary);
   border: 1px solid var(--border-strong);
-  padding: 6px 12px;
+  padding: 5px 10px;
 }
 
 button.nav-btn:hover {
@@ -370,10 +372,10 @@ button.nav-btn:hover {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 36px;
-  padding: 6px 11px;
+  min-height: 32px;
+  padding: 4px 9px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: 11.5px;
   background: var(--surface-subtle);
   border: 1px solid var(--border-strong);
   color: var(--text-secondary);
@@ -390,9 +392,9 @@ button.logout-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 7px 12px;
-  min-height: 36px;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 32px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -417,7 +419,7 @@ button.logout-btn:hover {
 .page-shell {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 24px 28px;
+  padding: 12px 18px 18px;
 }
 
 .page-intro {
@@ -425,13 +427,13 @@ button.logout-btn:hover {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 16px;
+  gap: 6px 12px;
+  margin-bottom: 10px;
 }
 
 .page-intro-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 18.5px;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text-main);
@@ -449,18 +451,18 @@ button.logout-btn:hover {
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .kpi-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 14px 18px;
+  padding: 10px 14px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
   min-width: 0;
 }
@@ -475,8 +477,8 @@ button.logout-btn:hover {
 }
 
 .kpi-icon {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
@@ -494,7 +496,7 @@ button.logout-btn:hover {
 .kpi-meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -503,7 +505,7 @@ button.logout-btn:hover {
 .kpi-label {
   display: block;
   max-width: 100%;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -518,7 +520,7 @@ button.logout-btn:hover {
   max-width: 100%;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 19px;
+  font-size: 17.5px;
   line-height: 1.2;
   font-weight: 700;
   color: var(--text-main);
@@ -534,13 +536,13 @@ button.logout-btn:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  gap: 10px 12px;
   width: 100%;
-  padding: 16px 18px;
+  padding: 11px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .controls-search-col {
@@ -607,8 +609,8 @@ select,
 input[type="text"],
 input[type="date"],
 input[type="password"] {
-  padding: 6px 10px;
-  min-height: 36px;
+  padding: 5px 9px;
+  min-height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   font-size: 12.5px;
@@ -623,10 +625,10 @@ input[type="password"] {
 select {
   -webkit-appearance: none;
   appearance: none;
-  padding: 6px 34px 6px 12px;
+  padding: 5px 30px 5px 10px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 11px center;
+  background-position: right 10px center;
   background-size: 14px 14px;
   cursor: pointer;
 }
@@ -651,7 +653,7 @@ input[type="password"]:focus {
   color: var(--primary-text);
   background: var(--primary-light);
   border: 1px solid var(--primary-border);
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
 }
@@ -667,7 +669,7 @@ input[type="password"]:focus {
 
 .search-icon {
   position: absolute;
-  left: 10px;
+  left: 9px;
   font-size: 12.5px;
   color: var(--text-muted);
   pointer-events: none;
@@ -675,8 +677,8 @@ input[type="password"]:focus {
 
 .search-box input,
 .search-box input[type="search"] {
-  padding: 6px 30px;
-  min-height: 38px;
+  padding: 5px 28px;
+  min-height: 34px;
   width: 100%;
   max-width: 100%;
   border: 1px solid var(--border-strong);
@@ -746,8 +748,8 @@ input[type="password"]:focus {
   justify-content: flex-start;
   width: 100%;
   min-width: 0;
-  min-height: 36px;
-  padding: 4px 9px 4px 7px;
+  min-height: 32px;
+  padding: 3px 8px 3px 6px;
   background: var(--surface-subtle);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -869,8 +871,8 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
   align-items: start;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: 10px;
+  padding: 11px 14px;
 }
 
 .controls.controls-calendar {
@@ -884,7 +886,7 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 
 .controls .controls-search-col {
   min-width: 0;
-  gap: 6px;
+  gap: 5px;
 }
 
 .controls .control-group {
@@ -894,17 +896,17 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   justify-content: flex-start;
   width: 100%;
   min-width: 0;
-  gap: 6px;
+  gap: 5px;
 }
 
 .controls .control-group select {
   width: 100%;
   min-width: 0;
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .controls .search-box input[type="search"] {
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .controls .column-chips-group,
@@ -916,13 +918,13 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 .controls .column-chips-group,
 .controls .period-group {
   border-top: 1px solid var(--border);
-  padding-top: 12px;
+  padding-top: 9px;
 }
 
 .controls .column-chip-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .controls .checkbox-wrapper-15 {
@@ -931,7 +933,7 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 }
 
 .controls .checkbox-wrapper-15 .cbx {
-  min-height: 36px;
+  min-height: 32px;
   height: 100%;
   overflow: visible;
 }
@@ -979,18 +981,18 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   min-width: 0;
   flex: 0 1 auto;
   max-width: 100%;
-  min-height: 38px;
+  min-height: 34px;
 }
 
 .controls .period-controls select {
-  padding: 6px 30px 6px 10px;
-  background-position: right 9px center;
+  padding: 5px 28px 5px 9px;
+  background-position: right 8px center;
 }
 
 .controls .period-controls .nav-btn {
   flex: 0 0 auto;
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 34px;
+  min-height: 34px;
 }
 
 .controls .period-badge {
@@ -1020,7 +1022,7 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 
 #pivotTable th,
 #pivotTable td {
-  padding: 8px 12px;
+  padding: 6px 9px;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   white-space: nowrap;
@@ -1052,7 +1054,7 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  height: 32px;
+  height: 28px;
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -1063,7 +1065,7 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 }
 
 #pivotTable thead tr:nth-child(2) th {
-  top: 32px;
+  top: 28px;
 }
 
 th.sortable {
@@ -1102,6 +1104,7 @@ th.sortable.active-sort .sort-icon {
   z-index: 3;
   text-align: left;
   border-right: 2px solid var(--sticky-divider);
+  background-clip: padding-box;
   width: 244px;
   min-width: 244px;
   max-width: 244px;
@@ -1110,7 +1113,7 @@ th.sortable.active-sort .sort-icon {
 }
 
 #pivotTable td.sticky-col-1 {
-  background: var(--surface);
+  background-color: var(--surface);
   font-weight: 500;
   color: var(--text-main);
 }
@@ -1141,8 +1144,10 @@ td.nip-col {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   font-weight: 600;
   transition: color 0.15s ease;
 }
@@ -1178,8 +1183,9 @@ td.nip-col {
 }
 
 #pivotTable tbody tr:hover td,
-#pivotTable tbody tr:hover td.sticky-col-1 {
-  background-color: var(--primary-light);
+#pivotTable tbody tr:hover td.sticky-col-1,
+#pivotTable tbody tr:hover td.total-col {
+  background-color: var(--table-row-hover);
 }
 
 #pivotTable td.num {
@@ -1242,8 +1248,8 @@ tr.grand-total-row td.sticky-col-1 {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
+  gap: 6px;
+  padding: 9px 14px;
   background: var(--table-group-bg);
   border-bottom: 1px solid var(--border);
 }
@@ -1299,13 +1305,13 @@ tr.grand-total-row td.sticky-col-1 {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
-  padding: 9px 14px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .daily-table td {
-  padding: 9px 14px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -1344,7 +1350,7 @@ tr.grand-total-row td.sticky-col-1 {
 }
 
 .empty-state {
-  padding: 44px 20px;
+  padding: 32px 16px;
   text-align: center;
   color: var(--text-muted);
   font-size: 13px;
@@ -1368,7 +1374,7 @@ tr.grand-total-row td.sticky-col-1 {
 }
 
 .weekday-header {
-  padding: 9px 10px;
+  padding: 7px 8px;
   text-align: center;
   font-size: 11px;
   font-weight: 700;
@@ -1395,20 +1401,20 @@ tr.grand-total-row td.sticky-col-1 {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: minmax(122px, auto);
+  grid-auto-rows: minmax(104px, auto);
 }
 
 .calendar-grid.weekly-mode {
-  grid-auto-rows: minmax(320px, auto);
+  grid-auto-rows: minmax(270px, auto);
 }
 
 .cal-day {
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  padding: 8px;
+  padding: 6px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   background: var(--surface);
   cursor: pointer;
   transition: background-color 0.14s ease;
@@ -1518,8 +1524,8 @@ html.dark .cal-day.today .day-num {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  padding: 3px 6px;
+  gap: 4px;
+  padding: 2px 5px;
   border-radius: 5px;
   background: var(--primary-light);
   border: 1px solid var(--primary-border);
@@ -1605,7 +1611,7 @@ html.dark .cal-day.today .day-num {
   gap: 10px;
   font-size: 13px;
   color: var(--text-muted);
-  padding: 52px 20px;
+  padding: 38px 16px;
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1614,8 +1620,8 @@ html.dark .cal-day.today .day-num {
 
 #status.is-error {
   flex-direction: column;
-  gap: 14px;
-  padding: 36px 20px;
+  gap: 12px;
+  padding: 28px 16px;
 }
 
 .status-error-msg {
@@ -1689,7 +1695,7 @@ body:has(.modal-backdrop.open) {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   overscroll-behavior: contain;
   touch-action: none;
   z-index: 100;
@@ -1702,8 +1708,8 @@ body:has(.modal-backdrop.open) {
 .modal-card {
   background: var(--surface);
   width: 100%;
-  max-width: min(1240px, calc(100vw - 32px));
-  max-height: 86vh;
+  max-width: min(1240px, calc(100vw - 24px));
+  max-height: 88vh;
   border: 1px solid var(--border);
   border-top: 2px solid var(--brand-teal);
   border-radius: var(--radius-lg);
@@ -1724,12 +1730,12 @@ html.dark .modal-card {
 }
 
 .modal-header {
-  padding: 16px 22px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
   background: var(--surface-subtle);
 }
 
@@ -1739,7 +1745,7 @@ html.dark .modal-card {
 
 .modal-title h3 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--text-main);
@@ -1748,7 +1754,7 @@ html.dark .modal-card {
 
 .modal-title span {
   display: inline-block;
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -1761,8 +1767,8 @@ html.dark .modal-card {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--text-muted);
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -1781,8 +1787,8 @@ html.dark .modal-card {
 .modal-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 22px;
+  gap: 6px;
+  padding: 9px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -1790,7 +1796,7 @@ html.dark .modal-card {
 .modal-kpi-pill {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  padding: 5px 11px;
+  padding: 4px 9px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   color: var(--text-muted);
@@ -1805,7 +1811,7 @@ html.dark .modal-card {
 }
 
 .modal-body {
-  padding: 16px 22px 22px;
+  padding: 12px 16px 16px;
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
@@ -1828,7 +1834,7 @@ html.dark .modal-card {
   letter-spacing: 0.04em;
   position: static;
   text-align: left;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -1844,7 +1850,7 @@ html.dark .modal-card {
 }
 
 .detail-table td {
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -1965,13 +1971,13 @@ html.dark .btn-edit-row:hover {
 }
 
 .form-modal-body {
-  padding: 18px 22px;
+  padding: 14px 16px;
 }
 
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .form-grid-2 .form-group {
@@ -1985,7 +1991,7 @@ html.dark .btn-edit-row:hover {
 .form-row-2col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .form-row-dates-durasi {
@@ -1993,21 +1999,21 @@ html.dark .btn-edit-row:hover {
   grid-template-columns: minmax(0, 152px) minmax(0, 152px) auto;
   justify-content: start;
   align-items: end;
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-row-dates-durasi input[type="date"] {
   width: 100%;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 5px 8px;
   font-size: 12.5px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-bottom: 14px;
+  gap: 4px;
+  margin-bottom: 10px;
 }
 
 .form-group label {
@@ -2018,11 +2024,11 @@ html.dark .btn-edit-row:hover {
 
 .form-group input {
   width: 100%;
-  min-height: 38px;
-  padding: 7px 11px;
+  min-height: 34px;
+  padding: 6px 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 12.5px;
   font-family: inherit;
   color: var(--text-main);
   background: var(--input-bg);
@@ -2045,7 +2051,7 @@ html.dark .btn-edit-row:hover {
 
 .form-group input.durasi-readonly-input {
   width: 58px;
-  padding: 7px 6px;
+  padding: 6px;
   text-align: center;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -2070,7 +2076,7 @@ html.dark .btn-edit-row:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: var(--primary-light);
   border: 1px solid var(--primary-border);
@@ -2082,15 +2088,15 @@ html.dark .btn-edit-row:hover {
 .edit-total-banner strong {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--text-main);
 }
 
 .delete-summary-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: 6px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
   border: 1px solid var(--border);
@@ -2100,7 +2106,7 @@ html.dark .btn-edit-row:hover {
 .del-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .del-row span {
@@ -2113,7 +2119,7 @@ html.dark .btn-edit-row:hover {
 }
 
 .modal-footer {
-  padding: 12px 22px;
+  padding: 10px 16px;
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);
   display: flex;
@@ -2124,8 +2130,8 @@ html.dark .btn-edit-row:hover {
 .btn-secondary,
 .btn-primary,
 .btn-danger {
-  min-height: 36px;
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -2182,11 +2188,11 @@ html.dark .btn-primary:hover {
    ========================================================================== */
 .toast-banner {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 16px;
+  right: 16px;
   z-index: 300;
   max-width: 380px;
-  padding: 11px 16px;
+  padding: 9px 14px;
   border-radius: var(--radius-sm);
   background: #0f172a;
   color: #f8fafc;
@@ -2226,24 +2232,24 @@ html.dark .btn-primary:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
 }
 
 .login-theme-float {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 14px;
+  right: 16px;
   z-index: 20;
 }
 
 .login-card {
   width: 100%;
-  max-width: 416px;
+  max-width: 400px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 2px solid var(--brand-teal);
   border-radius: var(--radius-lg);
-  padding: 26px 28px;
+  padding: 20px 22px;
   box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
 }
 
@@ -2255,20 +2261,20 @@ html.dark .login-card {
 .login-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .login-logo {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .login-brand h1 {
   margin: 0 0 2px 0;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text-main);
@@ -2276,10 +2282,10 @@ html.dark .login-card {
 }
 
 .login-subtitle {
-  margin: 0 0 18px 0;
+  margin: 0 0 14px 0;
   font-size: 12.5px;
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .password-input-wrap {
@@ -2289,7 +2295,7 @@ html.dark .login-card {
 }
 
 .password-input-wrap input {
-  padding-right: 38px;
+  padding-right: 36px;
 }
 
 .toggle-pwd-btn {
@@ -2312,8 +2318,8 @@ html.dark .login-card {
 .login-error,
 .modal-form-error {
   display: none;
-  margin-bottom: 12px;
-  padding: 9px 12px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
@@ -2324,7 +2330,7 @@ html.dark .login-card {
 
 .login-submit-btn {
   width: 100%;
-  min-height: 40px;
+  min-height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2368,8 +2374,8 @@ html.dark .login-submit-btn:hover {
    Subtle Dashboard Footer
    ========================================================================== */
 .site-footer {
-  margin-top: 20px;
-  padding-top: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   text-align: left;
 }
@@ -2475,10 +2481,10 @@ html.dark .login-submit-btn:hover {
 
 @media (max-width: 991px) {
   .header-inner {
-    padding: 10px 16px;
+    padding: 8px 14px;
     height: auto;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
   .header-divider {
     display: none;
@@ -2488,13 +2494,13 @@ html.dark .login-submit-btn:hover {
     justify-content: space-between;
   }
   .page-shell {
-    padding: 16px;
+    padding: 12px;
   }
   .controls.controls-rekap,
   .controls.controls-calendar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 12px 14px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 8px;
   }
   .controls .controls-search-col {
     grid-column: 1 / -1;
@@ -2516,7 +2522,7 @@ html.dark .login-submit-btn:hover {
 
 @media (max-width: 768px) {
   .header-inner {
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
   .header-actions {
     width: 100%;
@@ -2530,25 +2536,25 @@ html.dark .login-submit-btn:hover {
     justify-content: center;
   }
   .page-shell {
-    padding: 12px;
+    padding: 10px;
   }
   .kpi-strip {
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .kpi-card {
-    padding: 11px 12px;
-    gap: 10px;
+    padding: 8px 10px;
+    gap: 8px;
   }
   .kpi-icon {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .kpi-label {
     font-size: 10px;
   }
   .kpi-value {
-    font-size: 15.5px;
+    font-size: 15px;
   }
   .table-wrapper {
     max-height: 68vh;
@@ -2556,7 +2562,7 @@ html.dark .login-submit-btn:hover {
   }
   #pivotTable th,
   #pivotTable td {
-    padding: 7px 9px;
+    padding: 5px 7px;
     font-size: 12px;
   }
   #pivotTable th.sticky-col-1,
@@ -2588,22 +2594,22 @@ html.dark .login-submit-btn:hover {
     to { opacity: 1; transform: translateY(0); }
   }
   .modal-header {
-    padding: 14px 16px;
+    padding: 11px 14px;
   }
   .modal-summary {
-    padding: 10px 16px;
+    padding: 8px 14px;
     gap: 6px;
   }
   .modal-body {
-    padding: 12px 16px 20px;
+    padding: 10px 14px 16px;
   }
 }
 
 @media (max-width: 599px) {
   .controls.controls-rekap,
   .controls.controls-calendar {
-    padding: 12px;
-    gap: 8px;
+    padding: 10px;
+    gap: 6px;
   }
   .controls .column-chip-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -1131,8 +1131,8 @@
       const rect = tableContainer.getBoundingClientRect();
       const docTop = rect.top + window.scrollY;
       const footerEl = document.getElementById('siteFooter');
-      const footerReserve = footerEl ? (footerEl.offsetHeight + 18) : 0;
-      const bottomMargin = (window.innerWidth <= 768 ? 16 : 24) + footerReserve;
+      const footerReserve = footerEl ? (footerEl.offsetHeight + 12) : 0;
+      const bottomMargin = (window.innerWidth <= 768 ? 10 : 18) + footerReserve;
       const minH = window.innerWidth <= 768 ? 240 : 280;
       const available = Math.max(minH, Math.floor(window.innerHeight - docTop - bottomMargin));
       tableContainer.style.maxHeight = `${available}px`;
