@@ -240,7 +240,6 @@ html.dark .site-header {
   gap: 6px;
 }
 
-.nav-check-icon,
 .mobile-section-label,
 .mobile-menu-label {
   display: none;
@@ -2643,14 +2642,10 @@ html.dark .login-submit-btn:hover {
     width: 100%;
     min-height: 44px;
     padding: 8px 12px;
-    justify-content: space-between;
+    justify-content: flex-start;
     font-size: 12.5px;
     border-radius: 8px;
     border: none;
-  }
-  .header-nav .nav-tab.active .nav-check-icon {
-    display: inline-block;
-    color: var(--primary-text);
   }
   .nav-tab-content {
     gap: 10px;
