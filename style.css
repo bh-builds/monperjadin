@@ -1293,36 +1293,88 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
    Pivot Table Styling (mongrc Dense Data Grid + Sticky Freeze Panes)
    ========================================================================== */
 .table-wrapper {
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch;
-  max-height: calc(100vh - 285px);
-  min-height: 220px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
-#pivotTable {
+.pivot-sticky-header {
+  position: fixed;
+  top: 54px;
+  left: 0;
+  width: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: var(--table-header-bg);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+html.dark .pivot-sticky-header {
+  box-shadow: 0 6px 16px -4px rgba(2, 6, 23, 0.65);
+}
+
+.pivot-sticky-header.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.pivot-sticky-header-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pivot-sticky-header-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+#pivotTable,
+#pivotStickyTable {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 12px;
 }
 
+#pivotStickyTable {
+  table-layout: fixed;
+  width: auto;
+  margin: 0;
+}
+
 #pivotTable th,
-#pivotTable td {
+#pivotTable td,
+#pivotStickyTable th {
+  box-sizing: border-box;
   padding: 6px 9px;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   white-space: nowrap;
 }
 
+#pivotStickyTable thead tr:last-child th {
+  border-bottom: none;
+}
+
 #pivotTable th:last-child,
-#pivotTable td:last-child {
+#pivotTable td:last-child,
+#pivotStickyTable th:last-child {
   border-right: none;
 }
 
-#pivotTable th {
+#pivotTable th,
+#pivotStickyTable th {
   background-color: var(--table-header-bg);
   font-size: 11px;
   font-weight: 600;
@@ -1330,13 +1382,13 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   letter-spacing: 0.04em;
   color: var(--text-secondary);
   text-align: center;
-  position: sticky;
-  top: 0;
+  position: static;
   z-index: 4;
   user-select: none;
 }
 
-#pivotTable th.group-header {
+#pivotTable th.group-header,
+#pivotStickyTable th.group-header {
   background-color: var(--table-group-bg);
   color: var(--primary-text);
   font-size: 11px;
@@ -1348,13 +1400,15 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
   padding-bottom: 0;
 }
 
-#pivotTable th.group-header.total-group {
+#pivotTable th.group-header.total-group,
+#pivotStickyTable th.group-header.total-group {
   background-color: var(--table-total-group-bg);
   color: var(--emerald-text);
 }
 
-#pivotTable thead tr:nth-child(2) th {
-  top: 28px;
+#pivotTable thead tr:nth-child(2) th,
+#pivotStickyTable thead tr:nth-child(2) th {
+  top: auto;
 }
 
 th.sortable {
@@ -1387,7 +1441,8 @@ th.sortable.active-sort .sort-icon {
 
 /* Sticky First Column (Nama) */
 #pivotTable th.sticky-col-1,
-#pivotTable td.sticky-col-1 {
+#pivotTable td.sticky-col-1,
+#pivotStickyTable th.sticky-col-1 {
   position: sticky;
   left: 0;
   z-index: 3;
@@ -1407,8 +1462,9 @@ th.sortable.active-sort .sort-icon {
   color: var(--text-main);
 }
 
-#pivotTable th.sticky-col-1 {
-  top: 0;
+#pivotTable th.sticky-col-1,
+#pivotStickyTable th.sticky-col-1 {
+  top: auto;
   left: 0;
   background: var(--table-header-bg);
   z-index: 7;
@@ -1495,15 +1551,15 @@ td.nip-col {
   color: var(--text-main);
 }
 
-/* Grand Total Footer (Frozen Bottom & Left Corner) */
+/* Grand Total Footer (Unpinned Vertically, Left Label Tracks Nama on X-Scroll) */
 #pivotTable tfoot tr.grand-total-row td,
 tr.grand-total-row td {
   font-weight: 700;
   background-color: var(--table-footer-bg) !important;
   color: var(--text-main);
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
+  position: static;
+  bottom: auto;
+  z-index: auto;
   border-top: 2px solid var(--brand-teal);
   border-bottom: none;
 }
@@ -1517,8 +1573,8 @@ html.dark tr.grand-total-row td {
 tr.grand-total-row td.sticky-col-1 {
   position: sticky;
   left: 0;
-  bottom: 0;
-  z-index: 7;
+  bottom: auto;
+  z-index: 3;
   background-color: var(--table-footer-bg) !important;
 }
 
@@ -2111,13 +2167,28 @@ html.dark .modal-card {
   -webkit-overflow-scrolling: touch;
 }
 
+#detailModal .modal-header,
+#detailModal .modal-summary {
+  flex-shrink: 0;
+}
+
+#detailModal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 16px 16px;
+}
+
 .detail-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12px;
 }
 
-.detail-table th {
+.detail-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   background: var(--table-header-bg);
   color: var(--text-secondary);
   font-family: var(--font-sans);
@@ -2125,11 +2196,19 @@ html.dark .modal-card {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  position: static;
   text-align: left;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
+  padding: 7px 8px;
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: 0 1px 0 var(--border-strong);
+  background-clip: padding-box;
   white-space: nowrap;
+}
+
+.detail-table th:first-child,
+.detail-table td:first-child {
+  border-left: 1px solid var(--border);
 }
 
 .detail-table th.num,
@@ -2144,7 +2223,8 @@ html.dark .modal-card {
 
 .detail-table td {
   padding: 6px 8px;
-  border: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -3010,17 +3090,15 @@ html.dark .login-submit-btn:hover {
   .kpi-value {
     font-size: 15px;
   }
-  .table-wrapper {
-    max-height: 68vh;
-    min-height: 240px;
-  }
   #pivotTable th,
-  #pivotTable td {
+  #pivotTable td,
+  #pivotStickyTable th {
     padding: 5px 7px;
     font-size: 12px;
   }
   #pivotTable th.sticky-col-1,
-  #pivotTable td.sticky-col-1 {
+  #pivotTable td.sticky-col-1,
+  #pivotStickyTable th.sticky-col-1 {
     width: 156px;
     min-width: 156px;
     max-width: 156px;
@@ -3056,6 +3134,9 @@ html.dark .login-submit-btn:hover {
   }
   .modal-body {
     padding: 10px 14px 16px;
+  }
+  #detailModal .modal-body {
+    padding: 0 14px 16px;
   }
 }
 
@@ -3150,7 +3231,8 @@ html.dark .login-submit-btn:hover {
 
 @media (max-width: 400px) {
   #pivotTable th.sticky-col-1,
-  #pivotTable td.sticky-col-1 {
+  #pivotTable td.sticky-col-1,
+  #pivotStickyTable th.sticky-col-1 {
     width: 136px;
     min-width: 136px;
     max-width: 136px;

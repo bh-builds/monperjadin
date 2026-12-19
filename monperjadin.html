@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=ui-polish">
+  <link rel="stylesheet" href="./style.css?v=sticky-headers">
 </head>
 
 <body>
@@ -204,6 +204,11 @@
 
       <div class="table-wrapper" id="rekapTableContainer" style="display:none;">
         <table id="pivotTable"></table>
+      </div>
+      <div class="pivot-sticky-header" id="pivotStickyHeader" aria-hidden="true">
+        <div class="pivot-sticky-header-scroll" id="pivotStickyHeaderScroll">
+          <table id="pivotStickyTable"></table>
+        </div>
       </div>
     </section>
 
@@ -543,7 +548,9 @@
       closeMobileMenu();
 
       if (normalized === 'rekap' && hasLoadedData) {
-        requestAnimationFrame(adjustTableMaxHeight);
+        requestAnimationFrame(syncPivotStickyHeader);
+      } else {
+        hidePivotStickyHeader();
       }
     }
 
@@ -775,13 +782,14 @@
       document.getElementById('rekapTableContainer').style.display = 'block';
       document.getElementById('calKpiStrip').style.display = '';
       if (activeTab === 'rekap') {
-        requestAnimationFrame(adjustTableMaxHeight);
+        requestAnimationFrame(syncPivotStickyHeader);
       }
     }
 
     function hideDataContainersForLoad() {
       document.getElementById('rekapKpiStrip').style.display = 'none';
       document.getElementById('rekapTableContainer').style.display = 'none';
+      hidePivotStickyHeader();
       document.getElementById('calKpiStrip').style.display = 'none';
       document.getElementById('dailyContainer').style.display = 'none';
       document.getElementById('calendarContainer').style.display = 'none';
@@ -1481,28 +1489,166 @@
 
       document.getElementById('pivotTable').innerHTML = `${thead}<tbody>${rowsHtml}</tbody><tfoot><tr class="grand-total-row">${footerCells}</tr></tfoot>`;
       if (activeTab === 'rekap') {
-        requestAnimationFrame(adjustTableMaxHeight);
+        requestAnimationFrame(syncPivotStickyHeader);
+      } else {
+        hidePivotStickyHeader();
       }
     }
 
-    function adjustTableMaxHeight() {
-      if (activeTab !== 'rekap') return;
-      const tableContainer = document.getElementById('rekapTableContainer');
-      if (!tableContainer || tableContainer.style.display === 'none') return;
-      const rect = tableContainer.getBoundingClientRect();
-      const docTop = rect.top + window.scrollY;
-      const footerEl = document.getElementById('siteFooter');
-      const footerReserve = footerEl ? (footerEl.offsetHeight + 12) : 0;
-      const bottomMargin = (window.innerWidth <= 768 ? 10 : 18) + footerReserve;
-      const minH = window.innerWidth <= 768 ? 240 : 280;
-      const available = Math.max(minH, Math.floor(window.innerHeight - docTop - bottomMargin));
-      tableContainer.style.maxHeight = `${available}px`;
+    let isSyncingPivotScroll = false;
+    let pivotStickyResizeObserver = null;
+    let pivotStickyRaf = 0;
+
+    function hidePivotStickyHeader() {
+      const overlay = document.getElementById('pivotStickyHeader');
+      if (overlay) {
+        overlay.classList.remove('is-visible');
+      }
     }
 
-    window.addEventListener('resize', adjustTableMaxHeight);
-    document.querySelector('.column-disclosure')?.addEventListener('toggle', () => {
-      requestAnimationFrame(adjustTableMaxHeight);
-    });
+    function getSiteHeaderBottom() {
+      const headerEl = document.querySelector('header.site-header');
+      return headerEl ? Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom)) : 54;
+    }
+
+    function updatePivotStickyHeaderVisibility() {
+      const overlay = document.getElementById('pivotStickyHeader');
+      const stickyScroll = document.getElementById('pivotStickyHeaderScroll');
+      const container = document.getElementById('rekapTableContainer');
+      const pivotTable = document.getElementById('pivotTable');
+      const thead = pivotTable ? pivotTable.querySelector('thead') : null;
+      const firstBodyRow = pivotTable ? pivotTable.querySelector('tbody tr:first-child') : null;
+
+      if (
+        !overlay ||
+        !stickyScroll ||
+        !container ||
+        !pivotTable ||
+        !thead ||
+        !firstBodyRow ||
+        activeTab !== 'rekap' ||
+        !hasLoadedData ||
+        container.style.display === 'none'
+      ) {
+        hidePivotStickyHeader();
+        return;
+      }
+
+      const headerBottom = getSiteHeaderBottom();
+      const containerRect = container.getBoundingClientRect();
+      const theadHeight = thead.getBoundingClientRect().height;
+      const shouldShow =
+        containerRect.top < headerBottom &&
+        containerRect.bottom > headerBottom + theadHeight + 8;
+
+      if (!shouldShow) {
+        hidePivotStickyHeader();
+        return;
+      }
+
+      overlay.style.top = `${headerBottom}px`;
+      overlay.style.left = `${containerRect.left}px`;
+      overlay.style.width = `${containerRect.width}px`;
+      overlay.classList.add('is-visible');
+
+      if (!isSyncingPivotScroll && stickyScroll.scrollLeft !== container.scrollLeft) {
+        isSyncingPivotScroll = true;
+        stickyScroll.scrollLeft = container.scrollLeft;
+        isSyncingPivotScroll = false;
+      }
+    }
+
+    function syncPivotStickyHeader() {
+      const overlay = document.getElementById('pivotStickyHeader');
+      const stickyScroll = document.getElementById('pivotStickyHeaderScroll');
+      const stickyTable = document.getElementById('pivotStickyTable');
+      const container = document.getElementById('rekapTableContainer');
+      const pivotTable = document.getElementById('pivotTable');
+      const thead = pivotTable ? pivotTable.querySelector('thead') : null;
+      const firstBodyRow = pivotTable ? pivotTable.querySelector('tbody tr:first-child') : null;
+
+      if (!overlay || !stickyScroll || !stickyTable || !container || !pivotTable || !thead || !firstBodyRow) {
+        hidePivotStickyHeader();
+        return;
+      }
+
+      const leafWidths = Array.from(firstBodyRow.children).map(cell => cell.getBoundingClientRect().width);
+      const totalWidth = leafWidths.reduce((sum, w) => sum + w, 0);
+      if (totalWidth <= 0) {
+        hidePivotStickyHeader();
+        return;
+      }
+
+      const colgroupHtml = `<colgroup>${leafWidths.map(w => `<col style="width:${w}px">`).join('')}</colgroup>`;
+      stickyTable.innerHTML = `${colgroupHtml}${thead.outerHTML}`;
+      stickyTable.style.width = `${totalWidth}px`;
+      stickyTable.style.minWidth = `${totalWidth}px`;
+
+      const liveRows = Array.from(thead.querySelectorAll('tr'));
+      const cloneRows = Array.from(stickyTable.querySelectorAll('thead tr'));
+      liveRows.forEach((row, idx) => {
+        if (cloneRows[idx]) {
+          cloneRows[idx].style.height = `${row.getBoundingClientRect().height}px`;
+        }
+      });
+
+      const liveStickyCol = thead.querySelector('th.sticky-col-1');
+      const cloneStickyCol = stickyTable.querySelector('thead th.sticky-col-1');
+      if (liveStickyCol && cloneStickyCol) {
+        const w = liveStickyCol.getBoundingClientRect().width;
+        cloneStickyCol.style.width = `${w}px`;
+        cloneStickyCol.style.minWidth = `${w}px`;
+        cloneStickyCol.style.maxWidth = `${w}px`;
+      }
+
+      if (!pivotStickyResizeObserver && typeof ResizeObserver !== 'undefined') {
+        pivotStickyResizeObserver = new ResizeObserver(() => {
+          if (pivotStickyRaf) cancelAnimationFrame(pivotStickyRaf);
+          pivotStickyRaf = requestAnimationFrame(syncPivotStickyHeader);
+        });
+        pivotStickyResizeObserver.observe(pivotTable);
+      }
+
+      updatePivotStickyHeaderVisibility();
+      stickyScroll.scrollLeft = container.scrollLeft;
+    }
+
+    (function bindPivotStickyHeaderEvents() {
+      const container = document.getElementById('rekapTableContainer');
+      const stickyScroll = document.getElementById('pivotStickyHeaderScroll');
+
+      if (container) {
+        container.addEventListener('scroll', () => {
+          if (isSyncingPivotScroll || !stickyScroll) return;
+          isSyncingPivotScroll = true;
+          stickyScroll.scrollLeft = container.scrollLeft;
+          isSyncingPivotScroll = false;
+        }, { passive: true });
+      }
+
+      if (stickyScroll) {
+        stickyScroll.addEventListener('scroll', () => {
+          if (isSyncingPivotScroll || !container) return;
+          isSyncingPivotScroll = true;
+          container.scrollLeft = stickyScroll.scrollLeft;
+          isSyncingPivotScroll = false;
+        }, { passive: true });
+      }
+
+      window.addEventListener('scroll', () => {
+        if (pivotStickyRaf) cancelAnimationFrame(pivotStickyRaf);
+        pivotStickyRaf = requestAnimationFrame(updatePivotStickyHeaderVisibility);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        if (pivotStickyRaf) cancelAnimationFrame(pivotStickyRaf);
+        pivotStickyRaf = requestAnimationFrame(syncPivotStickyHeader);
+      });
+
+      document.querySelector('.column-disclosure')?.addEventListener('toggle', () => {
+        requestAnimationFrame(updatePivotStickyHeaderVisibility);
+      });
+    })();
 
     /* ========================================================================
        Kalender Controls & Views
@@ -1943,7 +2089,13 @@
           </tr>
         </tbody>`;
 
-      document.getElementById('detailModal').classList.add('open');
+      const detailModalEl = document.getElementById('detailModal');
+      const detailModalBody = detailModalEl.querySelector('.modal-body');
+      if (detailModalBody) {
+        detailModalBody.scrollTop = 0;
+        detailModalBody.scrollLeft = 0;
+      }
+      detailModalEl.classList.add('open');
     }
 
     function openDayModal(dateKey, options) {
@@ -2007,7 +2159,13 @@
         </thead>
         <tbody>${rowsHtml}</tbody>`;
 
-      document.getElementById('detailModal').classList.add('open');
+      const detailModalEl = document.getElementById('detailModal');
+      const detailModalBody = detailModalEl.querySelector('.modal-body');
+      if (detailModalBody) {
+        detailModalBody.scrollTop = 0;
+        detailModalBody.scrollLeft = 0;
+      }
+      detailModalEl.classList.add('open');
     }
 
     function closeDetailModal() {
