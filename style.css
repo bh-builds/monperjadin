@@ -1031,24 +1031,22 @@ html.dark .custom-select-menu {
   justify-content: flex-start;
   width: 100%;
   min-width: 0;
-  min-height: 32px;
-  padding: 3px 8px 3px 6px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-strong);
+  min-height: 30px;
+  padding: 3px 4px;
+  background: transparent;
+  border: none;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
   touch-action: manipulation;
 }
 
 .checkbox-wrapper-15 .cbx:hover {
-  border-color: var(--primary-border);
-  background: var(--primary-light);
+  background: transparent;
 }
 
 .checkbox-wrapper-15 .inp-cbx:checked + .cbx {
-  background: var(--primary-light);
-  border-color: var(--primary-border);
+  background: transparent;
 }
 
 .checkbox-wrapper-15 .cbx span {
@@ -1141,7 +1139,6 @@ html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
 
 .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:last-child {
   color: var(--primary-text);
-  font-weight: 600;
 }
 
 @keyframes check-15 {
@@ -2972,28 +2969,23 @@ html.dark .login-submit-btn:hover {
     justify-content: flex-start;
     gap: 10px;
     font-size: 12.5px;
-    background: var(--primary-light);
+    background: transparent;
     color: var(--primary-text);
-    border-color: var(--primary-border);
+    border: none;
   }
-  .header-actions .refresh-btn:hover {
-    background: var(--primary-light-hover);
-    border-color: var(--primary-border);
-    color: var(--primary-text);
-  }
+  .header-actions .refresh-btn:hover,
   html.dark .header-actions .refresh-btn:hover {
-    background: var(--primary-light-hover);
-    border-color: var(--primary-border);
+    background: var(--primary-light);
     color: var(--primary-text);
   }
   .header-account-group {
-    width: 100%;
+    width: calc(100% + 12px);
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    margin-top: 4px;
-    padding-top: 8px;
+    margin: 2px -6px 0;
+    padding: 6px 6px 0;
     border-top: 1px solid var(--border);
   }
   .header-actions .user-role-badge {
