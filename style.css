@@ -775,8 +775,8 @@ input[type="password"]:focus {
 .custom-select-trigger {
   width: 100%;
   min-width: 0;
-  min-height: 34px;
-  padding: 5px 10px;
+  min-height: 32px;
+  padding: 4px 9px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--input-bg);
@@ -834,7 +834,7 @@ input[type="password"]:focus {
   max-width: min(320px, calc(100vw - 24px));
   max-height: 260px;
   overflow-y: auto;
-  padding: 5px;
+  padding: 4px;
   margin: 0;
   list-style: none;
   background: var(--surface);
@@ -887,8 +887,8 @@ html.dark .custom-select-menu {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: 8px;
+  padding: 5px 9px;
   border-radius: 7px;
   font-size: 12.5px;
   font-weight: 500;
@@ -936,7 +936,7 @@ html.dark .custom-select-menu {
   color: var(--primary-text);
   background: var(--primary-light);
   border: 1px solid var(--primary-border);
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
 }
@@ -960,8 +960,8 @@ html.dark .custom-select-menu {
 
 .search-box input,
 .search-box input[type="search"] {
-  padding: 5px 28px;
-  min-height: 34px;
+  padding: 4px 28px;
+  min-height: 32px;
   width: 100%;
   max-width: 100%;
   border: 1px solid var(--border-strong);
@@ -1594,7 +1594,7 @@ tr.grand-total-row td.sticky-col-1 {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  padding: 9px 14px;
+  padding: 7px 12px;
   background: var(--table-group-bg);
   border-bottom: 1px solid var(--border);
 }
@@ -1650,13 +1650,13 @@ tr.grand-total-row td.sticky-col-1 {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .daily-table td {
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -1695,7 +1695,7 @@ tr.grand-total-row td.sticky-col-1 {
 }
 
 .empty-state {
-  padding: 32px 16px;
+  padding: 24px 12px;
   text-align: center;
   color: var(--text-muted);
   font-size: 13px;
@@ -1719,7 +1719,7 @@ tr.grand-total-row td.sticky-col-1 {
 }
 
 .weekday-header {
-  padding: 7px 8px;
+  padding: 5px 6px;
   text-align: center;
   font-size: 11px;
   font-weight: 700;
@@ -1746,20 +1746,20 @@ tr.grand-total-row td.sticky-col-1 {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: minmax(104px, auto);
+  grid-auto-rows: minmax(92px, auto);
 }
 
 .calendar-grid.weekly-mode {
-  grid-auto-rows: minmax(270px, auto);
+  grid-auto-rows: minmax(240px, auto);
 }
 
 .cal-day {
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  padding: 6px;
+  padding: 5px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   background: var(--surface);
   cursor: pointer;
   transition: background-color 0.14s ease;
@@ -1956,7 +1956,7 @@ html.dark .cal-day.today .day-num {
   gap: 10px;
   font-size: 13px;
   color: var(--text-muted);
-  padding: 38px 16px;
+  padding: 28px 14px;
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1965,8 +1965,8 @@ html.dark .cal-day.today .day-num {
 
 #status.is-error {
   flex-direction: column;
-  gap: 12px;
-  padding: 28px 16px;
+  gap: 10px;
+  padding: 22px 14px;
 }
 
 .status-error-msg {
@@ -2044,7 +2044,7 @@ body:has(.modal-backdrop.open) {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 10px;
   overscroll-behavior: contain;
   touch-action: none;
   z-index: 100;
@@ -2057,8 +2057,8 @@ body:has(.modal-backdrop.open) {
 .modal-card {
   background: var(--surface);
   width: 100%;
-  max-width: min(1240px, calc(100vw - 24px));
-  max-height: 88vh;
+  max-width: min(1240px, calc(100vw - 20px));
+  max-height: 90vh;
   border: 1px solid var(--border);
   border-top: 2px solid var(--brand-teal);
   border-radius: var(--radius-lg);
@@ -2079,12 +2079,12 @@ html.dark .modal-card {
 }
 
 .modal-header {
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   background: var(--surface-subtle);
 }
 
@@ -2116,8 +2116,8 @@ html.dark .modal-card {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   color: var(--text-muted);
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -2136,8 +2136,8 @@ html.dark .modal-card {
 .modal-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 9px 16px;
+  gap: 5px;
+  padding: 7px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -2145,7 +2145,7 @@ html.dark .modal-card {
 .modal-kpi-pill {
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  padding: 4px 9px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   color: var(--text-muted);
@@ -2160,7 +2160,7 @@ html.dark .modal-card {
 }
 
 .modal-body {
-  padding: 12px 16px 16px;
+  padding: 10px 14px 14px;
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
@@ -2175,7 +2175,7 @@ html.dark .modal-card {
 #detailModal .modal-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 0 16px 16px;
+  padding: 0 14px 12px;
 }
 
 .detail-table {
@@ -2197,7 +2197,7 @@ html.dark .modal-card {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
-  padding: 7px 8px;
+  padding: 5px 7px;
   border-top: 1px solid var(--border);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border-strong);
@@ -2222,7 +2222,7 @@ html.dark .modal-card {
 }
 
 .detail-table td {
-  padding: 6px 8px;
+  padding: 4px 7px;
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
@@ -2280,8 +2280,8 @@ html.dark .detail-table tbody tr.detail-total-row td {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
@@ -2344,13 +2344,13 @@ html.dark .btn-edit-row:hover {
 }
 
 .form-modal-body {
-  padding: 14px 16px;
+  padding: 11px 14px;
 }
 
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-grid-2 .form-group {
@@ -2364,7 +2364,7 @@ html.dark .btn-edit-row:hover {
 .form-row-2col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .form-row-dates-durasi {
@@ -2372,21 +2372,21 @@ html.dark .btn-edit-row:hover {
   grid-template-columns: minmax(0, 152px) minmax(0, 152px) auto;
   justify-content: start;
   align-items: end;
-  gap: 8px;
+  gap: 7px;
 }
 
 .form-row-dates-durasi input[type="date"] {
   width: 100%;
   min-width: 0;
-  padding: 5px 8px;
+  padding: 4px 8px;
   font-size: 12.5px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 10px;
+  gap: 3px;
+  margin-bottom: 8px;
 }
 
 .form-group label {
@@ -2397,8 +2397,8 @@ html.dark .btn-edit-row:hover {
 
 .form-group input {
   width: 100%;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 5px 9px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   font-size: 12.5px;
@@ -2492,19 +2492,19 @@ html.dark .btn-edit-row:hover {
 }
 
 .modal-footer {
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
 }
 
 .btn-secondary,
 .btn-primary,
 .btn-danger {
-  min-height: 34px;
-  padding: 6px 12px;
+  min-height: 32px;
+  padding: 5px 11px;
   border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -2561,11 +2561,11 @@ html.dark .btn-primary:hover {
    ========================================================================== */
 .toast-banner {
   position: fixed;
-  bottom: 16px;
-  right: 16px;
+  bottom: 12px;
+  right: 12px;
   z-index: 300;
   max-width: 380px;
-  padding: 9px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: #0f172a;
   color: #f8fafc;
@@ -2605,13 +2605,13 @@ html.dark .btn-primary:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
 }
 
 .login-theme-float {
   position: fixed;
-  top: 14px;
-  right: 16px;
+  top: 12px;
+  right: 14px;
   z-index: 20;
 }
 
@@ -2622,7 +2622,7 @@ html.dark .btn-primary:hover {
   border: 1px solid var(--border);
   border-top: 2px solid var(--brand-teal);
   border-radius: var(--radius-lg);
-  padding: 20px 22px;
+  padding: 18px 20px;
   box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
 }
 
@@ -2747,8 +2747,8 @@ html.dark .login-submit-btn:hover {
    Subtle Dashboard Footer
    ========================================================================== */
 .site-footer {
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
   text-align: left;
 }
@@ -2856,8 +2856,8 @@ html.dark .login-submit-btn:hover {
 
 @media (max-width: 991px) {
   .header-inner {
-    padding: 0 12px;
-    height: 54px;
+    padding: 0 10px;
+    height: 50px;
     gap: 8px;
   }
   .header-brand-row {
@@ -2913,7 +2913,7 @@ html.dark .login-submit-btn:hover {
   }
   .header-nav-group {
     width: 100%;
-    padding: 8px;
+    padding: 6px;
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
@@ -2942,7 +2942,7 @@ html.dark .login-submit-btn:hover {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    padding: 8px;
+    padding: 6px;
     border-top: 1px solid var(--border);
   }
   .header-theme-row {
@@ -3024,13 +3024,13 @@ html.dark .login-submit-btn:hover {
     background: var(--danger-bg);
   }
   .page-shell {
-    padding: 12px;
+    padding: 8px 10px 12px;
   }
   .controls.controls-rekap,
   .controls.controls-calendar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 8px 10px;
+    gap: 6px;
   }
   .controls .controls-search-col {
     grid-column: 1 / -1;
@@ -3052,7 +3052,7 @@ html.dark .login-submit-btn:hover {
   }
   .custom-select-option {
     min-height: 40px;
-    padding: 8px 11px;
+    padding: 7px 10px;
   }
 }
 
@@ -3070,30 +3070,30 @@ html.dark .login-submit-btn:hover {
     right: 10px;
   }
   .page-shell {
-    padding: 10px;
+    padding: 8px;
   }
   .kpi-strip {
     gap: 6px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .kpi-card {
-    padding: 8px 10px;
-    gap: 8px;
+    padding: 7px 9px;
+    gap: 7px;
   }
   .kpi-icon {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
   .kpi-label {
     font-size: 10px;
   }
   .kpi-value {
-    font-size: 15px;
+    font-size: 14.5px;
   }
   #pivotTable th,
   #pivotTable td,
   #pivotStickyTable th {
-    padding: 5px 7px;
+    padding: 4px 6px;
     font-size: 12px;
   }
   #pivotTable th.sticky-col-1,
@@ -3126,24 +3126,24 @@ html.dark .login-submit-btn:hover {
     to { opacity: 1; transform: translateY(0); }
   }
   .modal-header {
-    padding: 11px 14px;
+    padding: 9px 12px;
   }
   .modal-summary {
-    padding: 8px 14px;
-    gap: 6px;
+    padding: 6px 12px;
+    gap: 5px;
   }
   .modal-body {
-    padding: 10px 14px 16px;
+    padding: 8px 12px 12px;
   }
   #detailModal .modal-body {
-    padding: 0 14px 16px;
+    padding: 0 12px 12px;
   }
 }
 
 @media (max-width: 599px) {
   .controls.controls-rekap,
   .controls.controls-calendar {
-    padding: 10px;
+    padding: 8px;
     gap: 6px;
   }
   .controls .column-chip-grid {
