@@ -4,8 +4,8 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbxNANEJO-7NGGWhXCZ-LuQR-2HzpawTkBLUkIATmJq3dSV8FHzIMBYgA_sw6csOBQ_m_w/exec';
   const COOKIE_NAME = 'monperjadin_session';
   const SESSION_STORAGE_KEY = 'monperjadin_auth_v1';
-  const DATA_CACHE_KEY = 'monperjadin_data_v3';
-  const LEGACY_CACHE_KEYS = ['monperjadin_data_v2'];
+  const DATA_CACHE_KEY = 'monperjadin_data_v5';
+  const LEGACY_CACHE_KEYS = ['monperjadin_data_v2', 'monperjadin_data_v3', 'monperjadin_data_v4'];
   const DEFAULT_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
   const EXPIRY_BUFFER_MS = 60 * 1000;        // 60 seconds safety margin
   const DEFAULT_TIMEOUT_MS = 25000;          // 25 seconds per attempt (Apps Script cold start + 302)
@@ -307,7 +307,7 @@
     const opts = options || {};
     const skipAuth = Boolean(opts.skipAuth);
     const retries = Number.isInteger(opts.retries) ? opts.retries : 2;
-    const defaultTimeout = (action === 'update' || action === 'delete') ? MUTATION_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
+    const defaultTimeout = (action === 'create' || action === 'update' || action === 'delete') ? MUTATION_TIMEOUT_MS : DEFAULT_TIMEOUT_MS;
     const timeoutMs = Number(opts.timeoutMs) || defaultTimeout;
     const loginPath = opts.loginPath || './login.html';
     const maxAttempts = retries + 1;

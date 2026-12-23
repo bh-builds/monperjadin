@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=checkbox-border">
+  <link rel="stylesheet" href="./style.css?v=tambah-st-combo">
 </head>
 
 <body>
@@ -53,6 +53,9 @@
             </button>
             <button type="button" class="nav-tab" id="tabBtnKalender" data-tab="kalender" onclick="switchTab('kalender')">
               <span class="nav-tab-content"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Kalender</span></span>
+            </button>
+            <button type="button" class="nav-tab" id="tabBtnSuratTugas" data-tab="surat-tugas" onclick="switchTab('surat-tugas')">
+              <span class="nav-tab-content"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Surat Tugas</span></span>
             </button>
           </nav>
         </div>
@@ -304,6 +307,68 @@
       </div>
     </section>
 
+    <!-- TAB 3: SURAT TUGAS -->
+    <section id="viewSuratTugas" class="view-panel" style="display:none;">
+      <div class="page-intro">
+        <h1 class="page-intro-title">Surat Tugas</h1>
+        <p class="page-intro-sub">Daftar penugasan dikelompokkan berdasarkan Nomor Surat Tugas (NoST)</p>
+      </div>
+
+      <div class="kpi-strip" id="stKpiStrip" style="display:none;">
+        <div class="kpi-card">
+          <div class="kpi-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Jumlah ST</span>
+            <span class="kpi-value" id="stKpiCount">0</span>
+          </div>
+        </div>
+        <div class="kpi-card lime">
+          <div class="kpi-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Total Peserta</span>
+            <span class="kpi-value" id="stKpiParticipants">0</span>
+          </div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Total Realisasi</span>
+            <span class="kpi-value" id="stKpiTotal">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls controls-st">
+        <div class="controls-search-col">
+          <label class="control-label" for="stSearchInput">Cari Surat Tugas</label>
+          <div class="search-box">
+            <span class="search-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="search" id="stSearchInput" placeholder="Cari No. ST / Tujuan / Nama..." oninput="handleStSearch()">
+            <button type="button" class="clear-search" id="stClearSearchBtn" onclick="clearStSearch()" title="Hapus pencarian" aria-label="Hapus pencarian"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="stMonthFilter">Bulan</label>
+          <select id="stMonthFilter" onchange="renderSuratTugas()">
+            <option value="">Semua Bulan</option>
+          </select>
+        </div>
+
+        <div class="st-toolbar-action">
+          <button type="button" class="add-st-btn" id="addStBtn" onclick="openTambahStModal()" style="display:none;">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Tambah ST</span>
+          </button>
+        </div>
+
+        <p class="search-helper-text">Klik baris Surat Tugas untuk melihat daftar peserta &amp; biaya • Klik judul kolom untuk mengurutkan</p>
+      </div>
+
+      <div class="table-wrapper" id="stTableContainer" style="display:none;">
+        <table id="stTable"></table>
+      </div>
+    </section>
+
     <div id="status"><div class="spinner"></div><span>Memuat data spreadsheet...</span></div>
 
     <footer class="site-footer" id="siteFooter">
@@ -333,7 +398,7 @@
 
   <!-- Secondary Modal: Edit Perjalanan Dinas (Admin Only) -->
   <div class="modal-backdrop sub-modal-backdrop" id="editTripModal" onclick="handleSubModalBackdrop(event, 'editTripModal')">
-    <div class="modal-card sub-modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card sub-modal-card edit-trip-modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
       <div class="modal-header">
         <div class="modal-title">
           <h3 id="editModalTitle">Edit Perjalanan Dinas</h3>
@@ -345,24 +410,43 @@
         <div class="modal-body form-modal-body">
           <div class="form-grid-2">
             <div class="form-group full-span">
-              <label for="editLokus">Tujuan</label>
-              <input type="text" id="editLokus" required placeholder="Contoh: Denpasar">
+              <label for="editLinkST">Nomor Surat Tugas</label>
+              <input type="text" id="editLinkST" placeholder="Isi nomor Tugas (sesuai portal e-office)">
             </div>
 
             <div class="form-row-dates-durasi full-span">
               <div class="form-group">
-                <label for="editBerangkat">Tanggal Berangkat</label>
+                <label for="editBerangkat">Berangkat</label>
                 <input type="date" id="editBerangkat" required oninput="recalcEditDuration()" onchange="recalcEditDuration()">
               </div>
 
               <div class="form-group">
-                <label for="editPulang">Tanggal Pulang</label>
+                <label for="editPulang">Pulang</label>
                 <input type="date" id="editPulang" required oninput="recalcEditDuration()" onchange="recalcEditDuration()">
               </div>
 
               <div class="form-group form-group-durasi">
-                <label for="editDurasi">Durasi (Hari)</label>
-                <input type="text" id="editDurasi" class="durasi-readonly-input" readonly tabindex="-1" aria-readonly="true" title="Otomatis dihitung dari Tanggal Pulang - Tanggal Berangkat">
+                <label for="editDurasi">Durasi<span class="durasi-unit-suffix"> (Hari)</span></label>
+                <input type="text" id="editDurasi" class="durasi-readonly-input" readonly tabindex="-1" aria-readonly="true" title="Otomatis dihitung dari Pulang - Berangkat">
+              </div>
+            </div>
+
+            <div class="form-row-lokus-ket full-span">
+              <div class="form-group">
+                <label for="editLokus">Tujuan</label>
+                <div class="combo-wrap" id="editLokusComboWrap">
+                  <div class="combo-input-shell">
+                    <input type="text" id="editLokus" required placeholder="Pilih atau ketik tujuan..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="editLokusComboMenu" oninput="handleLokusInput('edit')" onfocus="openLokusCombo('edit')" onkeydown="handleLokusKeydown(event, 'edit')">
+                    <button type="button" class="combo-clear-btn" id="editLokusClearBtn" onclick="clearLokusInput('edit')" title="Hapus tujuan" aria-label="Hapus tujuan" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                    <button type="button" class="combo-chevron-btn" id="editLokusToggleBtn" onclick="toggleLokusCombo('edit')" title="Tampilkan daftar tujuan" aria-label="Tampilkan daftar tujuan" tabindex="-1"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                  </div>
+                  <ul class="combo-menu" id="editLokusComboMenu" role="listbox" aria-label="Daftar tujuan"></ul>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="editKeterangan">Keterangan</label>
+                <input type="text" id="editKeterangan" placeholder="Opsional...">
               </div>
             </div>
 
@@ -428,6 +512,107 @@
     </div>
   </div>
 
+  <!-- Secondary Modal: Tambah Surat Tugas (Admin Only) -->
+  <div class="modal-backdrop sub-modal-backdrop" id="tambahStModal" onclick="handleSubModalBackdrop(event, 'tambahStModal')">
+    <div class="modal-card sub-modal-card tambah-st-modal-card" role="dialog" aria-modal="true" aria-labelledby="tambahStModalTitle">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h3 id="tambahStModalTitle">Tambah Surat Tugas</h3>
+          <span>Tambahkan satu atau beberapa pegawai dari daftar listpegawai ke data perjalanan dinas</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeTambahStModal()" title="Tutup" aria-label="Tutup"><svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form id="tambahStForm" onsubmit="submitTambahSt(event)">
+        <div class="modal-body form-modal-body tambah-st-modal-body">
+          <div class="form-grid-2">
+            <div class="form-group full-span">
+              <label for="addStLinkST">Nomor Surat Tugas</label>
+              <input type="text" id="addStLinkST" placeholder="Isi nomor Tugas (sesuai portal e-office)">
+            </div>
+
+            <div class="form-row-dates-durasi full-span">
+              <div class="form-group">
+                <label for="addStBerangkat">Berangkat</label>
+                <input type="date" id="addStBerangkat" required oninput="recalcAddStDuration()" onchange="recalcAddStDuration()">
+              </div>
+
+              <div class="form-group">
+                <label for="addStPulang">Pulang</label>
+                <input type="date" id="addStPulang" required oninput="recalcAddStDuration()" onchange="recalcAddStDuration()">
+              </div>
+
+              <div class="form-group form-group-durasi">
+                <label for="addStDurasi">Durasi<span class="durasi-unit-suffix"> (Hari)</span></label>
+                <input type="text" id="addStDurasi" class="durasi-readonly-input" readonly tabindex="-1" aria-readonly="true" value="-" title="Otomatis dihitung dari Pulang - Berangkat">
+              </div>
+            </div>
+
+            <div class="form-row-lokus-ket full-span">
+              <div class="form-group">
+                <label for="addStLokus">Tujuan</label>
+                <div class="combo-wrap" id="lokusComboWrap">
+                  <div class="combo-input-shell">
+                    <input type="text" id="addStLokus" required placeholder="Pilih atau ketik tujuan..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lokusComboMenu" oninput="handleLokusInput('add')" onfocus="openLokusCombo('add')" onkeydown="handleLokusKeydown(event, 'add')">
+                    <button type="button" class="combo-clear-btn" id="lokusClearBtn" onclick="clearLokusInput('add')" title="Hapus tujuan" aria-label="Hapus tujuan" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                    <button type="button" class="combo-chevron-btn" id="lokusToggleBtn" onclick="toggleLokusCombo('add')" title="Tampilkan daftar tujuan" aria-label="Tampilkan daftar tujuan" tabindex="-1"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                  </div>
+                  <ul class="combo-menu" id="lokusComboMenu" role="listbox" aria-label="Daftar tujuan"></ul>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="addStKeterangan">Keterangan</label>
+                <input type="text" id="addStKeterangan" placeholder="Opsional...">
+              </div>
+            </div>
+
+            <div class="form-group full-span pegawai-picker-group">
+              <div class="pegawai-picker-header">
+                <label for="pegawaiSearchInput">Pegawai (listpegawai)</label>
+                <div class="pegawai-header-meta">
+                  <span class="pegawai-count-text" id="pegawaiSelectedCount">0 dipilih</span>
+                  <button type="button" class="pegawai-action-link is-danger" id="pegawaiClearSelectedBtn" onclick="clearAllSelectedPegawai()" style="display:none;">Reset</button>
+                </div>
+              </div>
+
+              <div class="combo-wrap" id="pegawaiComboWrap">
+                <div class="combo-input-shell has-leading-icon">
+                  <span class="search-icon"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+                  <input type="text" id="pegawaiSearchInput" placeholder="Cari &amp; pilih pegawai..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pegawaiComboMenu" oninput="handlePegawaiComboInput()" onfocus="openPegawaiCombo()" onkeydown="handlePegawaiComboKeydown(event)">
+                  <button type="button" class="combo-clear-btn" id="pegawaiClearSearchBtn" onclick="clearPegawaiInput()" title="Hapus pencarian" aria-label="Hapus pencarian" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                  <button type="button" class="combo-chevron-btn" id="pegawaiToggleBtn" onclick="togglePegawaiCombo()" title="Tampilkan daftar pegawai" aria-label="Tampilkan daftar pegawai" tabindex="-1"><svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                </div>
+                <ul class="combo-menu" id="pegawaiComboMenu" role="listbox" aria-label="Daftar pegawai"></ul>
+              </div>
+
+              <div class="pegawai-selected-chips" id="pegawaiSelectedChips">
+                <table class="pegawai-selected-table" aria-label="Daftar pegawai terpilih">
+                  <thead>
+                    <tr>
+                      <th class="col-peg-no" scope="col">No</th>
+                      <th class="col-peg-nama" scope="col">Nama</th>
+                      <th class="col-peg-nip" scope="col">NIP</th>
+                      <th class="col-peg-action" scope="col" aria-label="Hapus"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="pegawai-empty-row"><td colspan="4">Belum ada pegawai dipilih</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <span class="pegawai-helper-note">Klik baris pegawai atau ikon <strong>+</strong> di dropdown untuk menambahkan. Biaya (UH, Transport, Penginapan 30%, Representatif) otomatis diisi 0 dan dapat dilengkapi lewat Edit.</span>
+            </div>
+          </div>
+          <div class="modal-form-error" id="addStFormError" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="addStCancelBtn" onclick="closeTambahStModal()">Batal</button>
+          <button type="submit" class="btn-primary" id="addStSaveBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
@@ -449,13 +634,31 @@
     let activeDate = normalizeDate(new Date());
     let calendarDateInitialized = false;
 
+    // Surat Tugas state
+    const EMPTY_NO_ST_KEY = '__NO_ST__';
+    let tripsByNoST = new Map();
+    let stSortState = { key: 'berangkat', dir: 'desc' };
+
     // Shared Modal & CRUD state
-    let currentModalMode = null; // 'participant' | 'day' | null
+    let currentModalMode = null; // 'participant' | 'day' | 'st' | null
     let currentModalParticipant = null;
     let currentModalDayKey = null;
+    let currentModalStKey = null;
     let activeEditTrip = null;
     let activeDeleteTrip = null;
     let toastTimer = null;
+
+    // Tambah ST / listpegawai & Tujuan combobox state
+    let pegawaiList = [];
+    let pegawaiLoaded = false;
+    let pegawaiErrorMsg = '';
+    let pegawaiLoadingPromise = null;
+    let selectedPegawaiMap = new Map();
+    let pegawaiByKey = new Map();
+    let pegawaiComboHighlight = -1;
+    let lokusOptions = [];
+    let lokusComboHighlight = { add: -1, edit: -1 };
+    let comboListenersBound = false;
 
     const METRIC_LABELS = {
       total: 'Total',
@@ -504,39 +707,44 @@
     function parseHashTab() {
       const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
       if (h === 'kalender' || h === 'calendar') return 'kalender';
+      if (h === 'surat-tugas' || h === 'surattugas' || h === 'st') return 'surat-tugas';
       return 'rekap';
     }
 
     function switchTab(tab, options) {
       const opts = options || { updateHash: true };
-      const normalized = tab === 'kalender' ? 'kalender' : 'rekap';
+      const normalized = tab === 'kalender'
+        ? 'kalender'
+        : (tab === 'surat-tugas' ? 'surat-tugas' : 'rekap');
       activeTab = normalized;
 
       const viewRekap = document.getElementById('viewRekap');
       const viewKalender = document.getElementById('viewKalender');
+      const viewSuratTugas = document.getElementById('viewSuratTugas');
       const btnRekap = document.getElementById('tabBtnRekap');
       const btnKalender = document.getElementById('tabBtnKalender');
+      const btnSuratTugas = document.getElementById('tabBtnSuratTugas');
 
       if (viewRekap) viewRekap.style.display = normalized === 'rekap' ? 'block' : 'none';
       if (viewKalender) viewKalender.style.display = normalized === 'kalender' ? 'block' : 'none';
+      if (viewSuratTugas) viewSuratTugas.style.display = normalized === 'surat-tugas' ? 'block' : 'none';
 
-      if (btnRekap) {
-        const isRekap = normalized === 'rekap';
-        btnRekap.classList.toggle('active', isRekap);
-        if (isRekap) btnRekap.setAttribute('aria-current', 'page');
-        else btnRekap.removeAttribute('aria-current');
-      }
-
-      if (btnKalender) {
-        const isKalender = normalized === 'kalender';
-        btnKalender.classList.toggle('active', isKalender);
-        if (isKalender) btnKalender.setAttribute('aria-current', 'page');
-        else btnKalender.removeAttribute('aria-current');
-      }
+      [
+        [btnRekap, normalized === 'rekap'],
+        [btnKalender, normalized === 'kalender'],
+        [btnSuratTugas, normalized === 'surat-tugas']
+      ].forEach(([btn, isActive]) => {
+        if (!btn) return;
+        btn.classList.toggle('active', isActive);
+        if (isActive) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
 
       document.title = normalized === 'kalender'
         ? 'Kalender Perjadin — Dit Prodis Alkes'
-        : 'Rekap Perjadin — Dit Prodis Alkes';
+        : normalized === 'surat-tugas'
+          ? 'Surat Tugas — Dit Prodis Alkes'
+          : 'Rekap Perjadin — Dit Prodis Alkes';
 
       if (opts.updateHash !== false) {
         const desiredHash = '#' + normalized;
@@ -616,13 +824,19 @@
        ======================================================================== */
     function renderUserBadge() {
       const badge = document.getElementById('userRoleBadge');
+      const addStBtn = document.getElementById('addStBtn');
+      const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+      if (addStBtn) {
+        addStBtn.style.display = isAdmin ? '' : 'none';
+      }
       if (!badge || !currentUser) return;
-      badge.className = `user-role-badge ${currentUser.isAdmin ? 'is-admin' : 'is-viewer'}`;
+      badge.className = `user-role-badge ${isAdmin ? 'is-admin' : 'is-viewer'}`;
       badge.innerHTML = `<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><strong>${escapeHtml(currentUser.username)}</strong>`;
     }
 
     function handleLogout() {
       closeMobileMenu();
+      closeTambahStModal();
       closeDeleteModal();
       closeEditModal();
       closeDetailModal();
@@ -755,14 +969,42 @@
             lokus: r[10] || '',
             total: Number(r[11]) || 0,
             helperMonth: r[12] || deriveMonthFromDateStr(berangkat),
-            rowIndex: Number(r[13]) || (idx + 2)
+            rowIndex: Number(r[13]) || (idx + 2),
+            linkST: r[14] !== undefined ? String(r[14] || '').trim() : '',
+            keterangan: r[15] !== undefined ? String(r[15] || '').trim() : '',
+            noST: r[16] !== undefined ? String(r[16] || '').trim() : '',
+            noMAK: r[17] !== undefined ? String(r[17] || '').trim() : '',
+            billHotel: r[18] !== undefined ? String(r[18] || '').trim() : '',
+            tiket: r[19] !== undefined ? String(r[19] || '').trim() : '',
+            boardingPass: r[20] !== undefined ? String(r[20] || '').trim() : '',
+            sppd: r[21] !== undefined ? String(r[21] || '').trim() : '',
+            laporan: r[22] !== undefined ? String(r[22] || '').trim() : '',
+            vBPP: r[23] !== undefined ? String(r[23] || '').trim() : '',
+            vPLK: r[24] !== undefined ? String(r[24] || '').trim() : '',
+            vPPK: r[25] !== undefined ? String(r[25] || '').trim() : '',
+            lat: r[26] !== undefined ? String(r[26] || '').trim() : '',
+            long: r[27] !== undefined ? String(r[27] || '').trim() : ''
           };
         });
       }
       return list.map((row, idx) => ({
         ...row,
         helperMonth: row.helperMonth || deriveMonthFromDateStr(row.berangkat),
-        rowIndex: Number(row.rowIndex) || (idx + 2)
+        rowIndex: Number(row.rowIndex) || (idx + 2),
+        linkST: row.linkST !== undefined ? String(row.linkST || '').trim() : '',
+        keterangan: row.keterangan !== undefined ? String(row.keterangan || '').trim() : '',
+        noST: row.noST !== undefined ? String(row.noST || '').trim() : '',
+        noMAK: row.noMAK !== undefined ? String(row.noMAK || '').trim() : '',
+        billHotel: row.billHotel !== undefined ? String(row.billHotel || '').trim() : '',
+        tiket: row.tiket !== undefined ? String(row.tiket || '').trim() : '',
+        boardingPass: row.boardingPass !== undefined ? String(row.boardingPass || '').trim() : '',
+        sppd: row.sppd !== undefined ? String(row.sppd || '').trim() : '',
+        laporan: row.laporan !== undefined ? String(row.laporan || '').trim() : '',
+        vBPP: row.vBPP !== undefined ? String(row.vBPP || '').trim() : '',
+        vPLK: row.vPLK !== undefined ? String(row.vPLK || '').trim() : '',
+        vPPK: row.vPPK !== undefined ? String(row.vPPK || '').trim() : '',
+        lat: row.lat !== undefined ? String(row.lat || '').trim() : '',
+        long: row.long !== undefined ? String(row.long || '').trim() : ''
       }));
     }
 
@@ -781,6 +1023,8 @@
       document.getElementById('rekapKpiStrip').style.display = '';
       document.getElementById('rekapTableContainer').style.display = 'block';
       document.getElementById('calKpiStrip').style.display = '';
+      document.getElementById('stKpiStrip').style.display = '';
+      document.getElementById('stTableContainer').style.display = 'block';
       if (activeTab === 'rekap') {
         requestAnimationFrame(syncPivotStickyHeader);
       }
@@ -793,6 +1037,8 @@
       document.getElementById('calKpiStrip').style.display = 'none';
       document.getElementById('dailyContainer').style.display = 'none';
       document.getElementById('calendarContainer').style.display = 'none';
+      document.getElementById('stKpiStrip').style.display = 'none';
+      document.getElementById('stTableContainer').style.display = 'none';
     }
 
     function hydrateAll(rows) {
@@ -810,7 +1056,12 @@
       prepareTripsAndControls();
       renderCalendarView();
 
-      // 3. Refresh open detail modal if active
+      // 3. Hydrate Surat Tugas
+      tripsByNoST = buildSuratTugasGroups(rawData);
+      populateStMonthFilter();
+      renderSuratTugas();
+
+      // 4. Refresh open detail modal if active
       const detailModal = document.getElementById('detailModal');
       if (detailModal && detailModal.classList.contains('open')) {
         if (currentModalMode === 'participant' && currentModalParticipant) {
@@ -821,6 +1072,12 @@
           }
         } else if (currentModalMode === 'day' && currentModalDayKey) {
           openDayModal(currentModalDayKey, { closeIfEmpty: true });
+        } else if (currentModalMode === 'st' && currentModalStKey) {
+          if (tripsByNoST.has(currentModalStKey)) {
+            openSuratTugasModal(encodeURIComponent(currentModalStKey));
+          } else {
+            closeDetailModal();
+          }
         }
       }
     }
@@ -948,7 +1205,7 @@
     /* ========================================================================
        Custom Clean Select Dropdowns
        ======================================================================== */
-    const CUSTOM_SELECT_IDS = ['colDimension', 'viewModeSelect', 'lokusFilter', 'monthSelect', 'yearSelect'];
+    const CUSTOM_SELECT_IDS = ['colDimension', 'viewModeSelect', 'lokusFilter', 'monthSelect', 'yearSelect', 'stMonthFilter'];
     const customSelectRegistry = [];
     let customSelectListenersBound = false;
 
@@ -1240,10 +1497,14 @@
           const openEntry = customSelectRegistry.find(entry => entry.wrap.classList.contains('is-open'));
           closeAllCustomSelects();
           if (openEntry) openEntry.trigger.focus();
+        } else if (hasOpenTambahStCombo()) {
+          closeAllTambahStCombos();
         } else if (document.getElementById('deleteConfirmModal').classList.contains('open')) {
           closeDeleteModal();
         } else if (document.getElementById('editTripModal').classList.contains('open')) {
           closeEditModal();
+        } else if (document.getElementById('tambahStModal').classList.contains('open')) {
+          closeTambahStModal();
         } else if (document.getElementById('detailModal').classList.contains('open')) {
           closeDetailModal();
         } else if (headerPanel && headerPanel.classList.contains('is-open')) {
@@ -1359,6 +1620,9 @@
           p.byCol[cKey][m] += v;
           p.rowTotals[m] += v;
         });
+        if ((Number(row.total) || 0) === 0) {
+          p.zeroTripCount = (p.zeroTripCount || 0) + 1;
+        }
         p.byCol[cKey].count += 1;
         p.rowTotals.count += 1;
       });
@@ -1429,10 +1693,14 @@
 
       const rowsHtml = participants.map(p => {
         const encodedNama = encodeURIComponent(p.nama);
+        const zeroCount = p.zeroTripCount || 0;
+        const badgeHtml = zeroCount > 0
+          ? `<span class="trip-warning-icon" title="${zeroCount} dari ${p.rowTotals.count} perjalanan memiliki biaya Rp 0 — belum dilengkapi" aria-label="Peringatan: ${zeroCount} perjalanan memiliki biaya Rp 0"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>`
+          : '';
         let rowCells = `<td class="sticky-col-1">
           <span class="participant-link" onclick="openParticipantModal('${encodedNama}')" title="${escapeHtml(p.nama)} — Klik untuk melihat rincian">
             <span class="participant-name-text">${escapeHtml(p.nama)}</span>
-            <span class="trip-pill">${p.rowTotals.count}x</span>
+            ${badgeHtml}
           </span>
         </td>`;
 
@@ -2032,11 +2300,16 @@
 
       const rowsHtml = trips.map((t, idx) => {
         const bulanId = MONTH_ID_MAP[t.helperMonth] || t.helperMonth;
+        const isZeroSpending = (Number(t.total) || 0) === 0;
+        const warningIcon = isZeroSpending
+          ? `<span class="trip-warning-icon" title="Biaya perjalanan Rp 0 — belum dilengkapi" aria-label="Peringatan: biaya perjalanan Rp 0"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>`
+          : '';
         return `
           <tr>
             <td>${idx + 1}</td>
             <td>${escapeHtml(bulanId)}</td>
-            <td><span class="lokus-badge">${escapeHtml(t.lokus)}</span></td>
+            <td class="linkst-cell">${formatLinkStCell(t.noST || t.linkST)}</td>
+            <td class="lokus-cell"><div class="lokus-cell-content"><span>${escapeHtml(t.lokus)}</span>${warningIcon}</div></td>
             <td>${escapeHtml(t.berangkat)}</td>
             <td>${escapeHtml(t.pulang)}</td>
             <td class="num">${formatNumber(t.durasi)}</td>
@@ -2063,6 +2336,7 @@
           <tr>
             <th>No</th>
             <th>Bulan</th>
+            <th>No. ST</th>
             <th>Tujuan</th>
             <th>Berangkat</th>
             <th>Pulang</th>
@@ -2078,7 +2352,7 @@
         <tbody>
           ${rowsHtml}
           <tr class="detail-total-row">
-            <td colspan="5">Total (${trips.length} Perjalanan Dinas)</td>
+            <td colspan="6">Total (${trips.length} Perjalanan Dinas)</td>
             <td class="num">${formatNumber(totals.durasi)}</td>
             <td class="num">${formatNumber(totals.uh)}</td>
             <td class="num">${formatNumber(totals.transport)}</td>
@@ -2135,6 +2409,7 @@
           <td>${idx + 1}</td>
           <td class="name-cell">${escapeHtml(t.nama)}</td>
           <td class="mono-cell">${escapeHtml(t.nip || '-')}</td>
+          <td class="linkst-cell">${formatLinkStCell(t.noST || t.linkST)}</td>
           <td><span class="lokus-badge">${escapeHtml(t.lokus)}</span></td>
           <td>${escapeHtml(t.berangkat)}</td>
           <td>${escapeHtml(t.pulang)}</td>
@@ -2149,6 +2424,7 @@
             <th>No</th>
             <th>Nama Pegawai</th>
             <th>NIP</th>
+            <th>No. ST</th>
             <th>Tujuan</th>
             <th>Berangkat</th>
             <th>Pulang</th>
@@ -2168,10 +2444,396 @@
       detailModalEl.classList.add('open');
     }
 
+    /* ========================================================================
+       Surat Tugas View (Grouped by NoST)
+       ======================================================================== */
+    function buildSuratTugasGroups(rows) {
+      const map = new Map();
+      rows.forEach(row => {
+        const rawNoST = String(row.noST || '').trim();
+        const isEmptyNoST = !rawNoST;
+        const key = isEmptyNoST ? EMPTY_NO_ST_KEY : rawNoST;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            noST: isEmptyNoST ? 'Tanpa No. ST' : rawNoST,
+            isEmptyNoST,
+            trips: [],
+            lokusSet: new Set(),
+            months: new Set(),
+            participantsSet: new Set(),
+            minBerangkat: '',
+            minBerangkatTs: Number.MAX_SAFE_INTEGER,
+            maxPulang: '',
+            maxPulangTs: -1,
+            durasi: 0,
+            uh: 0,
+            transport: 0,
+            penginapan: 0,
+            representatif: 0,
+            total: 0,
+            zeroTripCount: 0
+          });
+        }
+        const g = map.get(key);
+        g.trips.push(row);
+        if (row.lokus) g.lokusSet.add(String(row.lokus).trim());
+        if (row.helperMonth) g.months.add(row.helperMonth);
+        if (row.nama) g.participantsSet.add(row.nama);
+
+        const bTs = parseDateTimestamp(row.berangkat);
+        if (bTs < g.minBerangkatTs) {
+          g.minBerangkatTs = bTs;
+          g.minBerangkat = row.berangkat || '';
+        }
+        const pTs = parseDateTimestamp(row.pulang);
+        if (pTs !== Number.MAX_SAFE_INTEGER && pTs > g.maxPulangTs) {
+          g.maxPulangTs = pTs;
+          g.maxPulang = row.pulang || '';
+        }
+
+        const rowTotal = Number(row.total) || 0;
+        g.durasi += Number(row.durasi) || 0;
+        g.uh += Number(row.uh) || 0;
+        g.transport += Number(row.transport) || 0;
+        g.penginapan += Number(row.penginapan) || 0;
+        g.representatif += Number(row.representatif) || 0;
+        g.total += rowTotal;
+        if (rowTotal === 0) g.zeroTripCount += 1;
+      });
+
+      map.forEach(g => {
+        g.trips.sort((a, b) => {
+          const cmp = String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+          if (cmp !== 0) return cmp;
+          return parseDateTimestamp(a.berangkat) - parseDateTimestamp(b.berangkat);
+        });
+        g.lokusList = Array.from(g.lokusSet).sort((a, b) => a.localeCompare(b, 'id'));
+        g.lokusLabel = g.lokusList.length === 0
+          ? '-'
+          : g.lokusList.length === 1
+            ? g.lokusList[0]
+            : g.lokusList.length === 2
+              ? `${g.lokusList[0]}, ${g.lokusList[1]}`
+              : `${g.lokusList.length} tujuan`;
+        g.lokusTitle = g.lokusList.join(', ');
+        g.count = g.trips.length;
+        if (g.minBerangkatTs === Number.MAX_SAFE_INTEGER) g.minBerangkatTs = 0;
+        if (g.maxPulangTs < 0) g.maxPulangTs = 0;
+      });
+
+      return map;
+    }
+
+    function populateStMonthFilter() {
+      const sel = document.getElementById('stMonthFilter');
+      if (!sel) return;
+      const prev = sel.value;
+      const monthSet = new Set();
+      rawData.forEach(r => {
+        if (r.helperMonth) monthSet.add(r.helperMonth);
+      });
+      const sortedMonths = Array.from(monthSet).sort((a, b) => {
+        const ia = MONTH_ORDER.indexOf(a);
+        const ib = MONTH_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      sel.innerHTML = '<option value="">Semua Bulan</option>' +
+        sortedMonths.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(MONTH_ID_MAP[m] || m)}</option>`).join('');
+      if (prev && monthSet.has(prev)) sel.value = prev;
+      else sel.value = '';
+      syncAllCustomSelects();
+    }
+
+    function handleStSearch() {
+      const input = document.getElementById('stSearchInput');
+      const clearBtn = document.getElementById('stClearSearchBtn');
+      if (clearBtn && input) clearBtn.style.display = input.value ? 'block' : 'none';
+      renderSuratTugas();
+    }
+
+    function clearStSearch() {
+      const input = document.getElementById('stSearchInput');
+      const clearBtn = document.getElementById('stClearSearchBtn');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      renderSuratTugas();
+    }
+
+    function resetStFilters() {
+      const input = document.getElementById('stSearchInput');
+      const clearBtn = document.getElementById('stClearSearchBtn');
+      const sel = document.getElementById('stMonthFilter');
+      if (input) input.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+      if (sel) sel.value = '';
+      syncAllCustomSelects();
+      renderSuratTugas();
+    }
+
+    function toggleStSort(key) {
+      if (stSortState.key === key) {
+        stSortState.dir = stSortState.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        stSortState.key = key;
+        stSortState.dir = (key === 'berangkat' || key === 'pulang' || key === 'count' || key === 'total') ? 'desc' : 'asc';
+      }
+      renderSuratTugas();
+    }
+
+    function getStSortIcon(key) {
+      if (stSortState.key !== key) {
+        return '<span class="sort-icon"><svg class="ui-icon sort-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></span>';
+      }
+      return `<span class="sort-icon">${stSortState.dir === 'asc' ? '<svg class="ui-icon sort-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>' : '<svg class="ui-icon sort-svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'}</span>`;
+    }
+
+    function getFilteredSuratTugasGroups() {
+      const monthVal = (document.getElementById('stMonthFilter')?.value || '').trim();
+      const query = (document.getElementById('stSearchInput')?.value || '').trim().toLowerCase();
+      const baseRows = monthVal ? rawData.filter(r => r.helperMonth === monthVal) : rawData;
+      const grouped = buildSuratTugasGroups(baseRows);
+      let list = Array.from(grouped.values());
+
+      if (query) {
+        list = list.filter(g => {
+          if (g.noST.toLowerCase().includes(query)) return true;
+          if (g.lokusTitle.toLowerCase().includes(query)) return true;
+          return g.trips.some(t =>
+            String(t.nama || '').toLowerCase().includes(query) ||
+            String(t.nip || '').toLowerCase().includes(query)
+          );
+        });
+      }
+
+      const factor = stSortState.dir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        if (stSortState.key === 'berangkat' && a.isEmptyNoST !== b.isEmptyNoST) {
+          return a.isEmptyNoST ? 1 : -1;
+        }
+        let cmp = 0;
+        switch (stSortState.key) {
+          case 'noST':
+            if (a.isEmptyNoST !== b.isEmptyNoST) return a.isEmptyNoST ? 1 : -1;
+            cmp = a.noST.localeCompare(b.noST, 'id', { numeric: true });
+            break;
+          case 'pulang':
+            cmp = a.maxPulangTs - b.maxPulangTs;
+            break;
+          case 'lokus':
+            cmp = a.lokusLabel.localeCompare(b.lokusLabel, 'id');
+            break;
+          case 'count':
+            cmp = a.count - b.count;
+            break;
+          case 'total':
+            cmp = a.total - b.total;
+            break;
+          case 'berangkat':
+          default:
+            cmp = a.minBerangkatTs - b.minBerangkatTs;
+            break;
+        }
+        if (cmp === 0) cmp = a.noST.localeCompare(b.noST, 'id', { numeric: true });
+        return cmp * factor;
+      });
+
+      return { list, map: grouped, hasFilter: Boolean(monthVal || query) };
+    }
+
+    function renderSuratTugas() {
+      const table = document.getElementById('stTable');
+      if (!table) return;
+      const { list, hasFilter } = getFilteredSuratTugasGroups();
+
+      const totalParticipants = list.reduce((sum, g) => sum + g.count, 0);
+      const totalBiaya = list.reduce((sum, g) => sum + g.total, 0);
+      const numberedCount = list.filter(g => !g.isEmptyNoST).length;
+
+      const kpiCountEl = document.getElementById('stKpiCount');
+      const kpiPartEl = document.getElementById('stKpiParticipants');
+      const kpiTotalEl = document.getElementById('stKpiTotal');
+      if (kpiCountEl) kpiCountEl.textContent = NUM_FMT.format(numberedCount);
+      if (kpiPartEl) kpiPartEl.textContent = NUM_FMT.format(totalParticipants);
+      if (kpiTotalEl) kpiTotalEl.textContent = 'Rp ' + NUM_FMT.format(totalBiaya);
+
+      const isSort = (k) => stSortState.key === k ? 'active-sort' : '';
+      const thead = `
+        <thead>
+          <tr>
+            <th class="st-col-no">No</th>
+            <th class="sortable st-col-nost ${isSort('noST')}" onclick="toggleStSort('noST')">No. ST${getStSortIcon('noST')}</th>
+            <th class="sortable st-col-date ${isSort('berangkat')}" onclick="toggleStSort('berangkat')">Berangkat${getStSortIcon('berangkat')}</th>
+            <th class="sortable st-col-date ${isSort('pulang')}" onclick="toggleStSort('pulang')">Pulang${getStSortIcon('pulang')}</th>
+            <th class="sortable st-col-lokus ${isSort('lokus')}" onclick="toggleStSort('lokus')">Tujuan${getStSortIcon('lokus')}</th>
+            <th class="sortable num st-col-count ${isSort('count')}" onclick="toggleStSort('count')">Peserta${getStSortIcon('count')}</th>
+            <th class="sortable num st-col-total ${isSort('total')}" onclick="toggleStSort('total')">Total (Rp)${getStSortIcon('total')}</th>
+          </tr>
+        </thead>`;
+
+      if (list.length === 0) {
+        const emptyMsg = hasFilter
+          ? 'Tidak ada Surat Tugas yang sesuai dengan pencarian atau filter bulan.'
+          : 'Belum ada data perjalanan dinas yang tercatat.';
+        const resetBtn = hasFilter
+          ? '<button type="button" class="btn-secondary st-reset-btn" onclick="resetStFilters()">Reset Filter</button>'
+          : '';
+        table.innerHTML = `${thead}<tbody><tr><td colspan="7" class="st-empty-cell"><div class="empty-state st-empty-state"><span>${emptyMsg}</span>${resetBtn}</div></td></tr></tbody>`;
+        return;
+      }
+
+      const rowsHtml = list.map((g, idx) => {
+        const encKey = encodeURIComponent(g.key);
+        const warningIcon = g.zeroTripCount > 0
+          ? `<span class="trip-warning-icon" title="${g.zeroTripCount} dari ${g.count} peserta memiliki biaya Rp 0 — belum dilengkapi" aria-label="Peringatan: ${g.zeroTripCount} peserta memiliki biaya Rp 0"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>`
+          : '';
+        const noStText = g.isEmptyNoST
+          ? '<span class="st-empty-nost">Tanpa No. ST</span>'
+          : `<span class="st-nost-text">${escapeHtml(g.noST)}</span>`;
+        return `
+          <tr class="st-row${g.isEmptyNoST ? ' is-no-st' : ''}" onclick="openSuratTugasModal('${encKey}')" tabindex="0" role="button" aria-label="Lihat peserta ${escapeHtml(g.noST)}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSuratTugasModal('${encKey}');}">
+            <td class="st-col-no">${idx + 1}</td>
+            <td class="st-col-nost" title="${escapeHtml(g.noST)}">${noStText}</td>
+            <td class="st-col-date">${escapeHtml(g.minBerangkat || '-')}</td>
+            <td class="st-col-date">${escapeHtml(g.maxPulang || '-')}</td>
+            <td class="st-col-lokus" title="${escapeHtml(g.lokusTitle || '-')}"><div class="lokus-cell-content"><span>${escapeHtml(g.lokusLabel)}</span>${warningIcon}</div></td>
+            <td class="num st-col-count">${NUM_FMT.format(g.count)}</td>
+            <td class="num st-col-total${g.total === 0 ? ' zero' : ''}">${formatNumber(g.total)}</td>
+          </tr>`;
+      }).join('');
+
+      const footerLabel = `Total (${NUM_FMT.format(numberedCount)} ST${list.some(g => g.isEmptyNoST) ? ' + Tanpa No. ST' : ''})`;
+      const tfoot = `
+        <tfoot>
+          <tr class="st-total-row">
+            <td colspan="5">${footerLabel}</td>
+            <td class="num st-col-count">${NUM_FMT.format(totalParticipants)}</td>
+            <td class="num st-col-total">${formatNumber(totalBiaya)}</td>
+          </tr>
+        </tfoot>`;
+
+      table.innerHTML = `${thead}<tbody>${rowsHtml}</tbody>${tfoot}`;
+    }
+
+    function openSuratTugasModal(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const { map } = getFilteredSuratTugasGroups();
+      const group = map.get(key) || tripsByNoST.get(key);
+      if (!group || !group.trips || group.trips.length === 0) {
+        closeDetailModal();
+        return;
+      }
+
+      const isAdmin = Boolean(currentUser && currentUser.isAdmin);
+      currentModalMode = 'st';
+      currentModalStKey = key;
+      currentModalParticipant = null;
+      currentModalDayKey = null;
+
+      document.getElementById('detailModalTitle').textContent = group.isEmptyNoST
+        ? 'Perjalanan Tanpa No. ST'
+        : 'Rincian Surat Tugas';
+      const subtitleEl = document.getElementById('detailModalSubtitle');
+      subtitleEl.textContent = group.isEmptyNoST
+        ? `${group.count} penugasan belum memiliki Nomor Surat Tugas`
+        : `${group.noST} · ${group.minBerangkat || '-'}${group.maxPulang && group.maxPulang !== group.minBerangkat ? ' – ' + group.maxPulang : ''}`;
+      subtitleEl.classList.toggle('is-mono', !group.isEmptyNoST);
+
+      const repPill = group.representatif > 0
+        ? `<div class="modal-kpi-pill">Representatif: <strong>Rp ${NUM_FMT.format(group.representatif)}</strong></div>`
+        : '';
+
+      document.getElementById('detailModalSummary').innerHTML = `
+        <div class="modal-kpi-pill">Peserta: <strong>${NUM_FMT.format(group.count)}</strong></div>
+        <div class="modal-kpi-pill">Durasi: <strong>${NUM_FMT.format(group.durasi)} Hari</strong></div>
+        <div class="modal-kpi-pill">UH: <strong>Rp ${NUM_FMT.format(group.uh)}</strong></div>
+        <div class="modal-kpi-pill">Transport: <strong>Rp ${NUM_FMT.format(group.transport)}</strong></div>
+        ${repPill}
+        <div class="modal-kpi-pill">Total: <strong>Rp ${NUM_FMT.format(group.total)}</strong></div>
+      `;
+
+      const actionTitleEdit = isAdmin ? 'Edit perjalanan ini' : 'Mode lihat saja (hanya Admin yang dapat mengubah data)';
+      const actionTitleDel = isAdmin ? 'Hapus perjalanan ini' : 'Mode lihat saja (hanya Admin yang dapat menghapus data)';
+      const readonlyCls = isAdmin ? '' : 'is-readonly';
+
+      const rowsHtml = group.trips.map((t, idx) => {
+        const isZeroSpending = (Number(t.total) || 0) === 0;
+        const warningIcon = isZeroSpending
+          ? `<span class="trip-warning-icon" title="Biaya perjalanan Rp 0 — belum dilengkapi" aria-label="Peringatan: biaya perjalanan Rp 0"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>`
+          : '';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="name-cell">${escapeHtml(t.nama)}</td>
+            <td class="mono-cell">${escapeHtml(t.nip || '-')}</td>
+            <td class="lokus-cell"><div class="lokus-cell-content"><span>${escapeHtml(t.lokus)}</span>${warningIcon}</div></td>
+            <td>${escapeHtml(t.berangkat)}</td>
+            <td>${escapeHtml(t.pulang)}</td>
+            <td class="num">${formatNumber(t.durasi)}</td>
+            <td class="num">${formatNumber(t.uh)}</td>
+            <td class="num">${formatNumber(t.transport)}</td>
+            <td class="num">${formatNumber(t.penginapan)}</td>
+            <td class="num">${formatNumber(t.representatif)}</td>
+            <td class="num total-cell">${formatNumber(t.total)}</td>
+            <td class="action-cell">
+              <div class="row-action-group">
+                <button type="button" class="btn-row-action btn-edit-row ${readonlyCls}" onclick="handleRowEditClick(${t.rowIndex})" title="${actionTitleEdit}" aria-label="Edit">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button type="button" class="btn-row-action btn-delete-row ${readonlyCls}" onclick="handleRowDeleteClick(${t.rowIndex})" title="${actionTitleDel}" aria-label="Hapus">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('modalDetailTable').innerHTML = `
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Pegawai</th>
+            <th>NIP</th>
+            <th>Tujuan</th>
+            <th>Berangkat</th>
+            <th>Pulang</th>
+            <th class="num">Durasi</th>
+            <th class="num">UH (Rp)</th>
+            <th class="num">Transport (Rp)</th>
+            <th class="num">Penginapan 30%</th>
+            <th class="num">Representatif</th>
+            <th class="num">Total (Rp)</th>
+            <th class="action-col-header">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+          <tr class="detail-total-row">
+            <td colspan="6">Total (${NUM_FMT.format(group.count)} Peserta)</td>
+            <td class="num">${formatNumber(group.durasi)}</td>
+            <td class="num">${formatNumber(group.uh)}</td>
+            <td class="num">${formatNumber(group.transport)}</td>
+            <td class="num">${formatNumber(group.penginapan)}</td>
+            <td class="num">${formatNumber(group.representatif)}</td>
+            <td class="num">${formatNumber(group.total)}</td>
+            <td></td>
+          </tr>
+        </tbody>`;
+
+      const detailModalEl = document.getElementById('detailModal');
+      const detailModalBody = detailModalEl.querySelector('.modal-body');
+      if (detailModalBody) {
+        detailModalBody.scrollTop = 0;
+        detailModalBody.scrollLeft = 0;
+      }
+      detailModalEl.classList.add('open');
+    }
+
     function closeDetailModal() {
       currentModalMode = null;
       currentModalParticipant = null;
       currentModalDayKey = null;
+      currentModalStKey = null;
       document.getElementById('detailModal').classList.remove('open');
     }
 
@@ -2183,6 +2845,7 @@
       if (e.target.id === modalId) {
         if (modalId === 'editTripModal') closeEditModal();
         if (modalId === 'deleteConfirmModal') closeDeleteModal();
+        if (modalId === 'tambahStModal') closeTambahStModal();
       }
     }
 
@@ -2244,8 +2907,12 @@
       if (!trip) return;
 
       activeEditTrip = trip;
+      bindTambahStComboListeners();
+      refreshLokusOptions();
       document.getElementById('editModalSubtitle').textContent = `${trip.nama} • Baris #${trip.rowIndex}`;
+      document.getElementById('editLinkST').value = trip.noST || trip.linkST || '';
       document.getElementById('editLokus').value = trip.lokus || '';
+      document.getElementById('editKeterangan').value = trip.keterangan || '';
       document.getElementById('editBerangkat').value = toIsoInputDate(trip.berangkat);
       document.getElementById('editPulang').value = toIsoInputDate(trip.pulang);
       document.getElementById('editDurasi').value = Number(trip.durasi) || 1;
@@ -2253,6 +2920,8 @@
       document.getElementById('editTransport').value = NUM_FMT.format(Number(trip.transport) || 0);
       document.getElementById('editPenginapan').value = NUM_FMT.format(Number(trip.penginapan) || 0);
       document.getElementById('editRepresentatif').value = NUM_FMT.format(Number(trip.representatif) || 0);
+      syncLokusClearBtn('edit');
+      closeLokusCombo('edit');
 
       const errEl = document.getElementById('editFormError');
       errEl.style.display = 'none';
@@ -2264,6 +2933,7 @@
     }
 
     function closeEditModal() {
+      closeLokusCombo('edit');
       activeEditTrip = null;
       document.getElementById('editTripModal').classList.remove('open');
     }
@@ -2338,7 +3008,9 @@
             trip: {
               rowIndex: activeEditTrip.rowIndex,
               originalNama: activeEditTrip.nama,
+              noST: document.getElementById('editLinkST').value.trim(),
               lokus: document.getElementById('editLokus').value.trim(),
+              keterangan: document.getElementById('editKeterangan').value.trim(),
               berangkat: startVal,
               pulang: endVal,
               durasi: computedDurasi,
@@ -2452,6 +3124,762 @@
         confirmBtn.disabled = false;
         cancelBtn.disabled = false;
         confirmBtn.textContent = 'Ya, Hapus Data';
+      }
+    }
+
+    /* ========================================================================
+       LinkST Safe Renderer & Tambah Surat Tugas (Admin Only)
+       ======================================================================== */
+    function formatLinkStCell(val) {
+      const raw = String(val || '').trim();
+      if (!raw) return '<span class="linkst-empty">-</span>';
+      if (/^https?:\/\//i.test(raw)) {
+        const safeUrl = escapeHtml(raw);
+        let label = raw;
+        try {
+          const u = new URL(raw);
+          const pathParts = u.pathname.split('/').filter(Boolean);
+          label = u.hostname.replace(/^www\./i, '') + (pathParts.length ? '/…' : '');
+        } catch (_) {
+          label = raw.length > 28 ? raw.slice(0, 25) + '…' : raw;
+        }
+        return `<a class="linkst-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="${safeUrl}"><svg class="ui-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>${escapeHtml(label)}</span></a>`;
+      }
+      return `<span class="linkst-text" title="${escapeHtml(raw)}">${escapeHtml(raw)}</span>`;
+    }
+
+    function getPegawaiKey(p) {
+      const nip = String((p && p.nip) || '').trim();
+      const nama = String((p && p.nama) || '').trim();
+      return (nip || nama).toLowerCase();
+    }
+
+    function getFilteredPegawai() {
+      const input = document.getElementById('pegawaiSearchInput');
+      const q = (input ? input.value : '').toLowerCase().trim();
+      if (!q) return pegawaiList;
+      return pegawaiList.filter(p =>
+        (p.nama || '').toLowerCase().includes(q) ||
+        (p.nip || '').toLowerCase().includes(q)
+      );
+    }
+
+    const LOKUS_COMBO_CONFIG = {
+      add: {
+        wrapId: 'lokusComboWrap',
+        inputId: 'addStLokus',
+        menuId: 'lokusComboMenu',
+        clearBtnId: 'lokusClearBtn'
+      },
+      edit: {
+        wrapId: 'editLokusComboWrap',
+        inputId: 'editLokus',
+        menuId: 'editLokusComboMenu',
+        clearBtnId: 'editLokusClearBtn'
+      }
+    };
+
+    function getLokusComboConfig(mode = 'add') {
+      const key = mode === 'edit' ? 'edit' : 'add';
+      return { key, ...LOKUS_COMBO_CONFIG[key] };
+    }
+
+    function hasOpenTambahStCombo() {
+      const lokusWrap = document.getElementById('lokusComboWrap');
+      const editLokusWrap = document.getElementById('editLokusComboWrap');
+      const pegWrap = document.getElementById('pegawaiComboWrap');
+      return Boolean(
+        (lokusWrap && lokusWrap.classList.contains('is-open')) ||
+        (editLokusWrap && editLokusWrap.classList.contains('is-open')) ||
+        (pegWrap && pegWrap.classList.contains('is-open'))
+      );
+    }
+
+    function positionComboMenu(wrap, inputShell, menu) {
+      if (!wrap || !inputShell || !menu) return;
+      const rect = inputShell.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 10;
+      const gap = 5;
+      const spaceBelow = vh - rect.bottom - margin - gap;
+      const spaceAbove = rect.top - margin - gap;
+      const preferredMax = 220;
+
+      const openAbove = spaceBelow < 150 && spaceAbove > spaceBelow;
+      const maxH = Math.max(96, Math.min(preferredMax, openAbove ? spaceAbove : spaceBelow));
+
+      menu.style.left = `${Math.max(margin, Math.min(rect.left, vw - margin - Math.min(rect.width, vw - margin * 2)))}px`;
+      menu.style.width = `${Math.min(rect.width, vw - margin * 2)}px`;
+      menu.style.maxHeight = `${maxH}px`;
+
+      if (openAbove) {
+        menu.classList.add('is-dropup');
+        menu.style.top = 'auto';
+        menu.style.bottom = `${vh - rect.top + gap}px`;
+      } else {
+        menu.classList.remove('is-dropup');
+        menu.style.bottom = 'auto';
+        menu.style.top = `${rect.bottom + gap}px`;
+      }
+    }
+
+    function repositionOpenTambahStCombos() {
+      const lokusWrap = document.getElementById('lokusComboWrap');
+      if (lokusWrap && lokusWrap.classList.contains('is-open')) {
+        positionComboMenu(lokusWrap, lokusWrap.querySelector('.combo-input-shell'), document.getElementById('lokusComboMenu'));
+      }
+      const editLokusWrap = document.getElementById('editLokusComboWrap');
+      if (editLokusWrap && editLokusWrap.classList.contains('is-open')) {
+        positionComboMenu(editLokusWrap, editLokusWrap.querySelector('.combo-input-shell'), document.getElementById('editLokusComboMenu'));
+      }
+      const pegWrap = document.getElementById('pegawaiComboWrap');
+      if (pegWrap && pegWrap.classList.contains('is-open')) {
+        positionComboMenu(pegWrap, pegWrap.querySelector('.combo-input-shell'), document.getElementById('pegawaiComboMenu'));
+      }
+    }
+
+    function closeAllTambahStCombos(exceptId = null) {
+      if (exceptId !== 'lokusComboWrap') closeLokusCombo('add');
+      if (exceptId !== 'editLokusComboWrap') closeLokusCombo('edit');
+      if (exceptId !== 'pegawaiComboWrap') closePegawaiCombo();
+    }
+
+    function bindTambahStComboListeners() {
+      if (comboListenersBound) return;
+      comboListenersBound = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('#lokusComboWrap') && !e.target.closest('#lokusComboMenu')) {
+          closeLokusCombo('add');
+        }
+        if (!e.target.closest('#editLokusComboWrap') && !e.target.closest('#editLokusComboMenu')) {
+          closeLokusCombo('edit');
+        }
+        if (!e.target.closest('#pegawaiComboWrap') && !e.target.closest('#pegawaiComboMenu')) {
+          closePegawaiCombo();
+        }
+      });
+      window.addEventListener('resize', repositionOpenTambahStCombos);
+      const modalBody = document.querySelector('#tambahStModal .tambah-st-modal-body');
+      if (modalBody) {
+        modalBody.addEventListener('scroll', repositionOpenTambahStCombos, { passive: true });
+      }
+      const editModalBody = document.querySelector('#editTripModal .form-modal-body');
+      if (editModalBody) {
+        editModalBody.addEventListener('scroll', repositionOpenTambahStCombos, { passive: true });
+      }
+    }
+
+    /* ---- Tujuan (Lokus) Searchable Combobox (shared by Tambah ST & Edit modals) ---- */
+    function refreshLokusOptions() {
+      const set = new Set();
+      rawData.forEach(r => {
+        const val = String((r && r.lokus) || '').trim();
+        if (val) set.add(val);
+      });
+      lokusOptions = Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function syncLokusClearBtn(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const input = document.getElementById(cfg.inputId);
+      const btn = document.getElementById(cfg.clearBtnId);
+      if (btn && input) {
+        btn.style.display = input.value ? 'inline-flex' : 'none';
+      }
+    }
+
+    function openLokusCombo(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      if (cfg.key === 'add') {
+        closePegawaiCombo();
+        closeLokusCombo('edit');
+      } else {
+        closeLokusCombo('add');
+      }
+      const wrap = document.getElementById(cfg.wrapId);
+      const input = document.getElementById(cfg.inputId);
+      const menu = document.getElementById(cfg.menuId);
+      if (!wrap || !input || !menu) return;
+      renderLokusComboMenu(cfg.key);
+      wrap.classList.add('is-open');
+      input.setAttribute('aria-expanded', 'true');
+      positionComboMenu(wrap, wrap.querySelector('.combo-input-shell'), menu);
+    }
+
+    function closeLokusCombo(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const wrap = document.getElementById(cfg.wrapId);
+      const input = document.getElementById(cfg.inputId);
+      if (wrap) wrap.classList.remove('is-open');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      lokusComboHighlight[cfg.key] = -1;
+    }
+
+    function toggleLokusCombo(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const wrap = document.getElementById(cfg.wrapId);
+      const input = document.getElementById(cfg.inputId);
+      if (wrap && wrap.classList.contains('is-open')) {
+        closeLokusCombo(cfg.key);
+      } else {
+        if (input) input.focus();
+        openLokusCombo(cfg.key);
+      }
+    }
+
+    function handleLokusInput(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      syncLokusClearBtn(cfg.key);
+      lokusComboHighlight[cfg.key] = -1;
+      openLokusCombo(cfg.key);
+    }
+
+    function clearLokusInput(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const input = document.getElementById(cfg.inputId);
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      syncLokusClearBtn(cfg.key);
+      openLokusCombo(cfg.key);
+    }
+
+    function selectLokusOption(val, mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const input = document.getElementById(cfg.inputId);
+      if (input) input.value = String(val || '').trim();
+      syncLokusClearBtn(cfg.key);
+      closeLokusCombo(cfg.key);
+    }
+
+    function renderLokusComboMenu(mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const menu = document.getElementById(cfg.menuId);
+      const input = document.getElementById(cfg.inputId);
+      if (!menu || !input) return;
+
+      const rawQ = input.value.trim();
+      const q = rawQ.toLowerCase();
+      const filtered = q
+        ? lokusOptions.filter(opt => opt.toLowerCase().includes(q))
+        : lokusOptions;
+      const hasExact = q ? lokusOptions.some(opt => opt.toLowerCase() === q) : false;
+
+      const items = [];
+      filtered.forEach((opt) => {
+        const isCurrent = rawQ && opt.toLowerCase() === q;
+        const enc = encodeURIComponent(opt);
+        items.push(`
+          <li class="combo-option ${isCurrent ? 'is-selected' : ''}" role="option" data-lokus="${escapeHtml(opt)}" aria-selected="${isCurrent ? 'true' : 'false'}" onmousedown="event.preventDefault()" onclick="selectLokusOption(decodeURIComponent('${enc}'), '${cfg.key}')">
+            <span class="combo-option-main">${escapeHtml(opt)}</span>
+            ${isCurrent ? '<svg class="ui-icon combo-check-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : ''}
+          </li>`);
+      });
+
+      if (rawQ && !hasExact) {
+        const encCustom = encodeURIComponent(rawQ);
+        items.unshift(`
+          <li class="combo-option is-custom" role="option" data-lokus="${escapeHtml(rawQ)}" aria-selected="false" onmousedown="event.preventDefault()" onclick="selectLokusOption(decodeURIComponent('${encCustom}'), '${cfg.key}')">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span class="combo-option-main">Gunakan &ldquo;<strong>${escapeHtml(rawQ)}</strong>&rdquo;</span>
+          </li>`);
+      }
+
+      if (items.length === 0) {
+        menu.innerHTML = '<li class="combo-state-item">Ketik nama tujuan baru...</li>';
+      } else {
+        menu.innerHTML = items.join('');
+      }
+      lokusComboHighlight[cfg.key] = -1;
+    }
+
+    function setLokusHighlight(index, mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const menu = document.getElementById(cfg.menuId);
+      if (!menu) return;
+      const opts = Array.from(menu.querySelectorAll('.combo-option'));
+      if (!opts.length) return;
+      const clamped = ((index % opts.length) + opts.length) % opts.length;
+      opts.forEach((el, i) => el.classList.toggle('is-highlighted', i === clamped));
+      lokusComboHighlight[cfg.key] = clamped;
+      opts[clamped].scrollIntoView({ block: 'nearest' });
+    }
+
+    function handleLokusKeydown(e, mode = 'add') {
+      const cfg = getLokusComboConfig(mode);
+      const wrap = document.getElementById(cfg.wrapId);
+      const menu = document.getElementById(cfg.menuId);
+      const isOpen = Boolean(wrap && wrap.classList.contains('is-open'));
+      const currentIdx = lokusComboHighlight[cfg.key];
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!isOpen) openLokusCombo(cfg.key);
+        else setLokusHighlight(currentIdx + 1, cfg.key);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen) openLokusCombo(cfg.key);
+        else setLokusHighlight(currentIdx - 1, cfg.key);
+      } else if (e.key === 'Enter' && isOpen) {
+        const opts = menu ? Array.from(menu.querySelectorAll('.combo-option')) : [];
+        if (currentIdx >= 0 && opts[currentIdx]) {
+          e.preventDefault();
+          selectLokusOption(opts[currentIdx].dataset.lokus || '', cfg.key);
+        } else {
+          closeLokusCombo(cfg.key);
+        }
+      } else if (e.key === 'Tab' && isOpen) {
+        closeLokusCombo(cfg.key);
+      }
+    }
+
+    /* ---- Pegawai (listpegawai) Searchable Dropdown + Add Icon Button ---- */
+    async function loadPegawaiList(forceRefresh = false) {
+      if (pegawaiLoaded && !forceRefresh) {
+        renderPegawaiComboMenu();
+        return;
+      }
+      if (pegawaiLoadingPromise && !forceRefresh) {
+        return pegawaiLoadingPromise;
+      }
+
+      pegawaiErrorMsg = '';
+      renderPegawaiComboMenu(true);
+
+      pegawaiLoadingPromise = (async () => {
+        try {
+          const result = await window.MonAuth.apiPost('pegawai', { nocache: Boolean(forceRefresh) }, { retries: 1 });
+          if (!result || result.status !== 'success') {
+            throw new Error((result && result.message) || 'Gagal memuat daftar pegawai.');
+          }
+          const rawList = Array.isArray(result.pegawai) ? result.pegawai : [];
+          pegawaiByKey = new Map();
+          const cleaned = [];
+          rawList.forEach((p, idx) => {
+            const nama = String((p && p.nama) || '').trim();
+            if (!nama) return;
+            const nip = String((p && p.nip) || '').trim();
+            const entry = { no: p.no || (idx + 1), nama, nip };
+            const key = getPegawaiKey(entry);
+            if (!pegawaiByKey.has(key)) {
+              pegawaiByKey.set(key, entry);
+              cleaned.push(entry);
+            }
+          });
+          pegawaiList = cleaned;
+          pegawaiLoaded = true;
+          pegawaiErrorMsg = '';
+        } catch (err) {
+          pegawaiErrorMsg = (err && err.message) || 'Gagal memuat daftar pegawai.';
+        } finally {
+          pegawaiLoadingPromise = null;
+          renderPegawaiComboMenu(false);
+          repositionOpenTambahStCombos();
+        }
+      })();
+
+      return pegawaiLoadingPromise;
+    }
+
+    function syncPegawaiClearBtn() {
+      const clearBtn = document.getElementById('pegawaiClearSearchBtn');
+      const input = document.getElementById('pegawaiSearchInput');
+      if (clearBtn && input) {
+        clearBtn.style.display = input.value ? 'inline-flex' : 'none';
+      }
+    }
+
+    function openPegawaiCombo() {
+      closeLokusCombo();
+      const wrap = document.getElementById('pegawaiComboWrap');
+      const input = document.getElementById('pegawaiSearchInput');
+      const menu = document.getElementById('pegawaiComboMenu');
+      if (!wrap || !input || !menu) return;
+      renderPegawaiComboMenu();
+      wrap.classList.add('is-open');
+      input.setAttribute('aria-expanded', 'true');
+      positionComboMenu(wrap, wrap.querySelector('.combo-input-shell'), menu);
+      if (!pegawaiLoaded && !pegawaiLoadingPromise) {
+        loadPegawaiList(false);
+      }
+    }
+
+    function closePegawaiCombo() {
+      const wrap = document.getElementById('pegawaiComboWrap');
+      const input = document.getElementById('pegawaiSearchInput');
+      if (wrap) wrap.classList.remove('is-open');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      pegawaiComboHighlight = -1;
+    }
+
+    function togglePegawaiCombo() {
+      const wrap = document.getElementById('pegawaiComboWrap');
+      const input = document.getElementById('pegawaiSearchInput');
+      if (wrap && wrap.classList.contains('is-open')) {
+        closePegawaiCombo();
+      } else {
+        if (input) input.focus();
+        openPegawaiCombo();
+      }
+    }
+
+    function handlePegawaiComboInput() {
+      syncPegawaiClearBtn();
+      pegawaiComboHighlight = -1;
+      openPegawaiCombo();
+    }
+
+    function clearPegawaiInput() {
+      const input = document.getElementById('pegawaiSearchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      syncPegawaiClearBtn();
+      openPegawaiCombo();
+    }
+
+    function addPegawaiFromCombo(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const entry = pegawaiByKey.get(key);
+      if (!entry || selectedPegawaiMap.has(key)) return;
+      selectedPegawaiMap.set(key, entry);
+      const errEl = document.getElementById('addStFormError');
+      if (errEl && errEl.textContent === 'Pilih minimal satu pegawai dari daftar listpegawai.') {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+      }
+      renderPegawaiSelectedChips();
+      renderPegawaiComboMenu(false);
+      repositionOpenTambahStCombos();
+    }
+
+    function renderPegawaiSelectedChips() {
+      const chipsWrap = document.getElementById('pegawaiSelectedChips');
+      const countEl = document.getElementById('pegawaiSelectedCount');
+      const clearBtn = document.getElementById('pegawaiClearSelectedBtn');
+      const count = selectedPegawaiMap.size;
+
+      if (countEl) {
+        countEl.textContent = `${count} dipilih`;
+        countEl.classList.toggle('has-selection', count > 0);
+      }
+      if (clearBtn) {
+        clearBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+      }
+      if (!chipsWrap) return;
+
+      chipsWrap.style.display = 'block';
+      let tbodyHtml = '';
+      if (count === 0) {
+        tbodyHtml = '<tr class="pegawai-empty-row"><td colspan="4">Belum ada pegawai dipilih</td></tr>';
+      } else {
+        const rows = [];
+        let rowNum = 0;
+        selectedPegawaiMap.forEach((p, key) => {
+          rowNum += 1;
+          const encKey = encodeURIComponent(key);
+          rows.push(`
+            <tr>
+              <td class="col-peg-no">${rowNum}</td>
+              <td class="col-peg-nama" title="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}</td>
+              <td class="col-peg-nip">${escapeHtml(p.nip || '-')}</td>
+              <td class="col-peg-action">
+                <button type="button" class="pegawai-chip-remove" onclick="removeSelectedPegawai('${encKey}')" title="Hapus ${escapeHtml(p.nama)}" aria-label="Hapus ${escapeHtml(p.nama)}">
+                  <svg class="ui-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </td>
+            </tr>`);
+        });
+        tbodyHtml = rows.join('');
+      }
+
+      chipsWrap.innerHTML = `
+        <table class="pegawai-selected-table" aria-label="Daftar pegawai terpilih">
+          <thead>
+            <tr>
+              <th class="col-peg-no" scope="col">No</th>
+              <th class="col-peg-nama" scope="col">Nama</th>
+              <th class="col-peg-nip" scope="col">NIP</th>
+              <th class="col-peg-action" scope="col" aria-label="Hapus"></th>
+            </tr>
+          </thead>
+          <tbody>${tbodyHtml}</tbody>
+        </table>`;
+    }
+
+    function renderPegawaiComboMenu(isLoading = false) {
+      const menu = document.getElementById('pegawaiComboMenu');
+      if (!menu) return;
+
+      if (isLoading || pegawaiLoadingPromise) {
+        menu.innerHTML = '<li class="combo-state-item"><div class="spinner combo-spinner"></div><span>Memuat daftar pegawai...</span></li>';
+        return;
+      }
+
+      if (pegawaiErrorMsg) {
+        menu.innerHTML = `
+          <li class="combo-state-item is-error">
+            <span>${escapeHtml(pegawaiErrorMsg)}</span>
+            <button type="button" class="btn-secondary pegawai-retry-btn" onmousedown="event.preventDefault()" onclick="loadPegawaiList(true)">Coba Lagi</button>
+          </li>`;
+        return;
+      }
+
+      if (pegawaiList.length === 0) {
+        menu.innerHTML = '<li class="combo-state-item">Daftar pegawai di sheet <strong>listpegawai</strong> kosong.</li>';
+        return;
+      }
+
+      const filtered = getFilteredPegawai();
+      if (filtered.length === 0) {
+        menu.innerHTML = '<li class="combo-state-item">Tidak ada pegawai yang cocok.</li>';
+        pegawaiComboHighlight = -1;
+        return;
+      }
+
+      const available = filtered.filter(p => !selectedPegawaiMap.has(getPegawaiKey(p)));
+      if (available.length === 0) {
+        const input = document.getElementById('pegawaiSearchInput');
+        const hasQuery = Boolean(input && input.value.trim());
+        menu.innerHTML = `<li class="combo-state-item">${hasQuery ? 'Semua pegawai yang cocok sudah dipilih.' : 'Semua pegawai sudah dipilih.'}</li>`;
+        pegawaiComboHighlight = -1;
+        return;
+      }
+
+      menu.innerHTML = available.map(p => {
+        const key = getPegawaiKey(p);
+        const encKey = encodeURIComponent(key);
+        return `
+          <li class="combo-option" role="option" data-key="${escapeHtml(encKey)}" aria-selected="false" onmousedown="event.preventDefault()" onclick="addPegawaiFromCombo('${encKey}')">
+            <span class="combo-option-pegawai">
+              <span class="combo-option-name">${escapeHtml(p.nama)}</span>
+              ${p.nip ? `<span class="combo-option-nip">${escapeHtml(p.nip)}</span>` : ''}
+            </span>
+            <button type="button" class="combo-inline-add-btn" tabindex="-1" title="Tambahkan ${escapeHtml(p.nama)}" aria-label="Tambahkan ${escapeHtml(p.nama)}" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); addPegawaiFromCombo('${encKey}')">
+              <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+          </li>`;
+      }).join('');
+      pegawaiComboHighlight = -1;
+    }
+
+    function setPegawaiHighlight(index) {
+      const menu = document.getElementById('pegawaiComboMenu');
+      if (!menu) return;
+      const opts = Array.from(menu.querySelectorAll('.combo-option'));
+      if (!opts.length) return;
+      const clamped = ((index % opts.length) + opts.length) % opts.length;
+      menu.querySelectorAll('.combo-option.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      opts[clamped].classList.add('is-highlighted');
+      pegawaiComboHighlight = clamped;
+      opts[clamped].scrollIntoView({ block: 'nearest' });
+    }
+
+    function handlePegawaiComboKeydown(e) {
+      const wrap = document.getElementById('pegawaiComboWrap');
+      const menu = document.getElementById('pegawaiComboMenu');
+      const isOpen = Boolean(wrap && wrap.classList.contains('is-open'));
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!isOpen) openPegawaiCombo();
+        else setPegawaiHighlight(pegawaiComboHighlight + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen) openPegawaiCombo();
+        else setPegawaiHighlight(pegawaiComboHighlight - 1);
+      } else if (e.key === 'Enter' && isOpen) {
+        const opts = menu ? Array.from(menu.querySelectorAll('.combo-option')) : [];
+        if (pegawaiComboHighlight >= 0 && opts[pegawaiComboHighlight]) {
+          e.preventDefault();
+          addPegawaiFromCombo(opts[pegawaiComboHighlight].dataset.key || '');
+        }
+      } else if (e.key === 'Tab' && isOpen) {
+        closePegawaiCombo();
+      }
+    }
+
+    function removeSelectedPegawai(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      selectedPegawaiMap.delete(key);
+      renderPegawaiSelectedChips();
+      renderPegawaiComboMenu(false);
+      repositionOpenTambahStCombos();
+    }
+
+    function clearAllSelectedPegawai() {
+      selectedPegawaiMap.clear();
+      renderPegawaiSelectedChips();
+      renderPegawaiComboMenu(false);
+      repositionOpenTambahStCombos();
+    }
+
+    function recalcAddStDuration() {
+      const startVal = document.getElementById('addStBerangkat').value;
+      const endVal = document.getElementById('addStPulang').value;
+      const durasiEl = document.getElementById('addStDurasi');
+      const errEl = document.getElementById('addStFormError');
+      const pulangEl = document.getElementById('addStPulang');
+
+      pulangEl.min = startVal || '';
+      if (!startVal || !endVal) {
+        durasiEl.value = '-';
+        return;
+      }
+
+      const start = new Date(startVal + 'T00:00:00');
+      const end = new Date(endVal + 'T00:00:00');
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        durasiEl.value = '-';
+        return;
+      }
+
+      if (end < start) {
+        durasiEl.value = '-';
+        errEl.textContent = 'Tanggal pulang tidak boleh sebelum tanggal berangkat.';
+        errEl.style.display = 'block';
+      } else {
+        durasiEl.value = Math.round((end - start) / 86400000) + 1;
+        if (errEl.textContent === 'Tanggal pulang tidak boleh sebelum tanggal berangkat.') {
+          errEl.style.display = 'none';
+          errEl.textContent = '';
+        }
+      }
+    }
+
+    function openTambahStModal() {
+      if (!currentUser || !currentUser.isAdmin) {
+        showToast('Akses terbatas: Hanya Admin yang dapat menambah Surat Tugas.', 'warning');
+        return;
+      }
+      closeMobileMenu();
+      bindTambahStComboListeners();
+      refreshLokusOptions();
+
+      const form = document.getElementById('tambahStForm');
+      if (form) form.reset();
+
+      const todayIso = dateToKey(new Date());
+      document.getElementById('addStBerangkat').value = todayIso;
+      document.getElementById('addStPulang').value = todayIso;
+      document.getElementById('addStDurasi').value = '1';
+      document.getElementById('addStPulang').min = todayIso;
+      document.getElementById('addStLokus').value = '';
+      document.getElementById('addStKeterangan').value = '';
+      syncLokusClearBtn('add');
+
+      selectedPegawaiMap.clear();
+      document.getElementById('pegawaiSearchInput').value = '';
+      renderPegawaiSelectedChips();
+      syncPegawaiClearBtn();
+      closeAllTambahStCombos();
+
+      const errEl = document.getElementById('addStFormError');
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+
+      document.getElementById('tambahStModal').classList.add('open');
+      loadPegawaiList(false);
+      setTimeout(() => {
+        const input = document.getElementById('addStLinkST');
+        if (input) input.focus();
+      }, 60);
+    }
+
+    function closeTambahStModal() {
+      closeAllTambahStCombos();
+      const modal = document.getElementById('tambahStModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function submitTambahSt(e) {
+      e.preventDefault();
+      if (!currentUser || !currentUser.isAdmin) return;
+
+      const saveBtn = document.getElementById('addStSaveBtn');
+      const cancelBtn = document.getElementById('addStCancelBtn');
+      const errEl = document.getElementById('addStFormError');
+
+      const noST = document.getElementById('addStLinkST').value.trim();
+      const lokus = document.getElementById('addStLokus').value.trim();
+      const keterangan = document.getElementById('addStKeterangan').value.trim();
+      const startVal = document.getElementById('addStBerangkat').value;
+      const endVal = document.getElementById('addStPulang').value;
+
+      if (!lokus) {
+        errEl.textContent = 'Tujuan (Lokus) tidak boleh kosong.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const start = startVal ? new Date(startVal + 'T00:00:00') : null;
+      const end = endVal ? new Date(endVal + 'T00:00:00') : null;
+      if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) {
+        errEl.textContent = 'Tanggal pulang tidak boleh sebelum tanggal berangkat.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      if (selectedPegawaiMap.size === 0) {
+        errEl.textContent = 'Pilih minimal satu pegawai dari daftar listpegawai.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const computedDurasi = Math.round((end - start) / 86400000) + 1;
+      const participants = Array.from(selectedPegawaiMap.values()).map(p => ({
+        nama: p.nama,
+        nip: p.nip || ''
+      }));
+
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+      saveBtn.disabled = true;
+      cancelBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await window.MonAuth.apiPost(
+          'create',
+          {
+            st: {
+              noST,
+              lokus,
+              keterangan,
+              berangkat: startVal,
+              pulang: endVal,
+              durasi: computedDurasi,
+              participants
+            }
+          },
+          { retries: 0, timeoutMs: 35000 }
+        );
+
+        if (!result || result.status !== 'success') {
+          throw new Error((result && result.message) || 'Gagal menyimpan Surat Tugas.');
+        }
+
+        if (result.payload) {
+          const freshRows = normalizePayload(result.payload);
+          try {
+            localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(freshRows));
+          } catch (_) {}
+          hydrateAll(freshRows);
+        } else {
+          await fetchSheetData(true);
+        }
+
+        const added = Number(result.addedCount) || participants.length;
+        closeTambahStModal();
+        showToast(`${added} data Surat Tugas berhasil ditambahkan.`, 'success');
+      } catch (err) {
+        errEl.textContent = (err && err.message) || 'Gagal menyimpan Surat Tugas.';
+        errEl.style.display = 'block';
+      } finally {
+        saveBtn.disabled = false;
+        cancelBtn.disabled = false;
+        saveBtn.textContent = 'Simpan';
       }
     }
   </script>
