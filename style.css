@@ -755,6 +755,362 @@ input[type="password"]:focus {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+/* ==========================================================================
+   Custom Themed Indonesian Calendar Picker
+   ========================================================================== */
+.mp-date-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.mp-date-native {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.mp-date-display {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 30px 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.mp-date-display::placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.mp-date-display:hover {
+  border-color: var(--primary-border);
+  background: var(--surface-subtle);
+}
+
+.mp-date-display:focus,
+.mp-date-wrap.is-open .mp-date-display {
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  background: var(--input-bg);
+}
+
+.mp-date-icon-btn {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.mp-date-wrap:hover .mp-date-icon-btn,
+.mp-date-wrap.is-open .mp-date-icon-btn {
+  color: var(--primary-text);
+  background: var(--primary-light);
+}
+
+.mp-calendar-popover {
+  position: fixed;
+  z-index: 280;
+  width: 284px;
+  max-width: calc(100vw - 16px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--brand-teal);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.99);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.13s ease, transform 0.13s ease, visibility 0.13s ease;
+  font-family: var(--font-sans);
+}
+
+html.dark .mp-calendar-popover {
+  border-top-color: var(--brand-cyan);
+  box-shadow: 0 18px 36px rgba(2, 6, 23, 0.56), 0 2px 10px rgba(2, 6, 23, 0.36);
+}
+
+.mp-calendar-popover.is-dropup {
+  transform: translateY(4px) scale(0.99);
+}
+
+.mp-calendar-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.mp-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 8px 7px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.mp-cal-nav-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.mp-cal-nav-btn:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-light);
+  color: var(--primary-text);
+}
+
+.mp-cal-nav-btn:focus-visible {
+  outline: none;
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.mp-cal-selectors {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mp-cal-select {
+  height: 28px;
+  min-width: 0;
+  padding: 2px 20px 2px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  background-size: 11px 11px;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+html.dark .mp-cal-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.mp-cal-select:hover {
+  border-color: var(--primary-border);
+}
+
+.mp-cal-select:focus {
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.mp-cal-month-select {
+  flex: 1 1 auto;
+  font-family: var(--font-sans);
+}
+
+.mp-cal-year-select {
+  flex: 0 0 68px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mp-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding: 7px 8px 3px;
+}
+
+.mp-cal-weekday {
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 2px 0;
+  user-select: none;
+}
+
+.mp-cal-weekday.is-weekend {
+  color: var(--amber-text);
+}
+
+.mp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px 8px 8px;
+}
+
+.mp-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mp-cal-day:hover:not(:disabled):not(.is-selected) {
+  background: var(--primary-light);
+  color: var(--primary-text);
+}
+
+.mp-cal-day:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+  border-color: var(--primary-text);
+}
+
+.mp-cal-day.is-weekend:not(.is-selected):not(.is-other-month):not(:disabled) {
+  color: var(--amber-text);
+}
+
+.mp-cal-day.is-other-month {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.mp-cal-day.is-today:not(.is-selected) {
+  box-shadow: inset 0 0 0 1.5px var(--primary-text);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.mp-cal-day.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+html.dark .mp-cal-day.is-selected {
+  background: var(--brand-cyan);
+  border-color: var(--brand-cyan);
+  color: #020617;
+}
+
+.mp-cal-day:disabled {
+  color: var(--text-faint);
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.mp-cal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+}
+
+.mp-cal-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mp-cal-action-btn.is-clear {
+  color: var(--text-muted);
+}
+
+.mp-cal-action-btn.is-clear:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.mp-cal-action-btn.is-today {
+  color: var(--primary-text);
+  background: var(--primary-light);
+  border-color: var(--primary-border);
+}
+
+.mp-cal-action-btn.is-today:hover:not(:disabled) {
+  background: var(--primary-light-hover);
+}
+
+.mp-cal-action-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 /* Custom Clean Select Dropdown */
 .custom-select-wrap {
   position: relative;
@@ -1304,12 +1660,17 @@ html.dark .checkbox-wrapper-15 .cbx > span:first-child svg {
 
 .controls .period-controls select,
 .controls .period-controls .custom-select-wrap,
-.controls .period-controls input[type="date"] {
+.controls .period-controls input[type="date"],
+.controls .period-controls .mp-date-wrap {
   width: auto;
   min-width: 0;
   flex: 0 1 auto;
   max-width: 100%;
   min-height: 34px;
+}
+
+.controls .period-controls .mp-date-wrap {
+  width: 138px;
 }
 
 .controls .period-controls .custom-select-trigger {
@@ -2098,6 +2459,7 @@ body:has(.modal-backdrop.open) {
   width: 100%;
   max-width: min(1240px, calc(100vw - 20px));
   max-height: 90vh;
+  max-height: 90dvh;
   border: 1px solid var(--border);
   border-top: 2px solid var(--brand-teal);
   border-radius: var(--radius-lg);
@@ -2118,6 +2480,7 @@ html.dark .modal-card {
 }
 
 .modal-header {
+  flex-shrink: 0;
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -2173,6 +2536,7 @@ html.dark .modal-card {
 }
 
 .modal-summary {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -2199,22 +2563,23 @@ html.dark .modal-card {
 }
 
 .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 10px 14px 14px;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
-}
-
-#detailModal .modal-header,
-#detailModal .modal-summary {
-  flex-shrink: 0;
 }
 
 #detailModal .modal-body {
   flex: 1 1 auto;
   min-height: 0;
   padding: 0 14px 12px;
+  overflow-x: auto;
+  overflow-y: auto;
+  touch-action: pan-x pan-y;
 }
 
 .detail-table {
@@ -2543,11 +2908,12 @@ html.dark .btn-edit-row:hover {
   max-width: 480px;
 }
 
-.tambah-st-modal-card form {
+.sub-modal-card form {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
 
 .tambah-st-modal-body {
@@ -2557,6 +2923,12 @@ html.dark .btn-edit-row:hover {
 
 .confirm-modal-card {
   max-width: 440px;
+}
+
+.confirm-modal-card .modal-body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 /* LinkST Table Cell Rendering */
@@ -3032,6 +3404,9 @@ html.dark .combo-menu {
 
 .form-modal-body {
   padding: 11px 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .form-grid-2 {
@@ -3062,11 +3437,13 @@ html.dark .combo-menu {
   gap: 8px;
 }
 
-.form-row-dates-durasi input[type="date"] {
+.form-row-dates-durasi input[type="date"],
+.form-row-dates-durasi .mp-date-display {
   width: 100%;
   min-width: 0;
-  padding: 4px 8px;
-  font-size: 12.5px;
+  padding: 5px 28px 5px 8px;
+  min-height: 32px;
+  font-size: 12px;
 }
 
 .form-row-lokus-ket {
@@ -3192,6 +3569,7 @@ html.dark .combo-menu {
 }
 
 .modal-footer {
+  flex-shrink: 0;
   padding: 8px 14px;
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);
@@ -3750,6 +4128,7 @@ html.dark .login-submit-btn:hover {
   .controls .period-controls .custom-select-trigger,
   .controls .search-box input[type="search"],
   .controls .period-controls input[type="date"],
+  .controls .period-controls .mp-date-display,
   .controls .period-controls .nav-btn,
   .controls .checkbox-wrapper-15 .cbx {
     min-height: 44px;
@@ -3822,6 +4201,7 @@ html.dark .login-submit-btn:hover {
   .modal-card {
     max-width: 100%;
     max-height: 90vh;
+    max-height: 90dvh;
     border-radius: 14px 14px 0 0;
     animation: modalSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -3876,8 +4256,12 @@ html.dark .login-submit-btn:hover {
   }
   .controls .control-group select,
   .controls .search-box input[type="search"],
-  .controls .period-controls input[type="date"] {
-    font-size: 13px;
+  .controls .period-controls input[type="date"],
+  .controls .period-controls .mp-date-display {
+    font-size: 12.5px;
+  }
+  .controls .period-controls .mp-date-wrap {
+    width: 142px;
   }
   .controls .period-controls .nav-btn {
     min-width: 44px;
@@ -3919,9 +4303,13 @@ html.dark .login-submit-btn:hover {
     justify-content: stretch;
     gap: 6px;
   }
-  .form-row-dates-durasi input[type="date"] {
-    padding: 6px;
-    font-size: 12px;
+  .form-row-dates-durasi input[type="date"],
+  .form-row-dates-durasi .mp-date-display {
+    padding: 6px 26px 6px 7px;
+    font-size: 11.5px;
+  }
+  .mp-cal-day {
+    height: 38px;
   }
   .form-row-lokus-ket {
     grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);

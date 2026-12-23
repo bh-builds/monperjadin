@@ -1042,6 +1042,13 @@
     }
 
     function hydrateAll(rows) {
+      const savedWinX = window.scrollX || window.pageXOffset || 0;
+      const savedWinY = window.scrollY || window.pageYOffset || 0;
+      const rekapWrap = document.getElementById('rekapTableContainer');
+      const stWrap = document.getElementById('stTableContainer');
+      const savedRekapScrollLeft = rekapWrap ? rekapWrap.scrollLeft : 0;
+      const savedStScrollLeft = stWrap ? stWrap.scrollLeft : 0;
+
       rawData = rows;
 
       // 1. Hydrate Rekap
@@ -1061,24 +1068,45 @@
       populateStMonthFilter();
       renderSuratTugas();
 
-      // 4. Refresh open detail modal if active
+      // 4. Refresh open detail modal if active (preserving scroll position)
       const detailModal = document.getElementById('detailModal');
       if (detailModal && detailModal.classList.contains('open')) {
+        const detailModalBody = detailModal.querySelector('.modal-body');
+        const savedModalTop = detailModalBody ? detailModalBody.scrollTop : 0;
+        const savedModalLeft = detailModalBody ? detailModalBody.scrollLeft : 0;
         if (currentModalMode === 'participant' && currentModalParticipant) {
           if (tripsByParticipant.has(currentModalParticipant)) {
-            openParticipantModal(encodeURIComponent(currentModalParticipant));
+            openParticipantModal(encodeURIComponent(currentModalParticipant), { preserveScroll: true });
           } else {
             closeDetailModal();
           }
         } else if (currentModalMode === 'day' && currentModalDayKey) {
-          openDayModal(currentModalDayKey, { closeIfEmpty: true });
+          openDayModal(currentModalDayKey, { closeIfEmpty: true, preserveScroll: true });
         } else if (currentModalMode === 'st' && currentModalStKey) {
           if (tripsByNoST.has(currentModalStKey)) {
-            openSuratTugasModal(encodeURIComponent(currentModalStKey));
+            openSuratTugasModal(encodeURIComponent(currentModalStKey), { preserveScroll: true });
           } else {
             closeDetailModal();
           }
         }
+        if (detailModalBody && detailModal.classList.contains('open')) {
+          detailModalBody.scrollTop = savedModalTop;
+          detailModalBody.scrollLeft = savedModalLeft;
+        }
+      }
+
+      // Restore table horizontal and page scroll positions
+      if (rekapWrap && rekapWrap.scrollLeft !== savedRekapScrollLeft) {
+        rekapWrap.scrollLeft = savedRekapScrollLeft;
+      }
+      if (stWrap && stWrap.scrollLeft !== savedStScrollLeft) {
+        stWrap.scrollLeft = savedStScrollLeft;
+      }
+      if (window.scrollX !== savedWinX || window.scrollY !== savedWinY) {
+        window.scrollTo(savedWinX, savedWinY);
+      }
+      if (activeTab === 'rekap') {
+        requestAnimationFrame(syncPivotStickyHeader);
       }
     }
 
@@ -1468,11 +1496,394 @@
       }
     }
 
+    /* ========================================================================
+       Custom Themed Indonesian Calendar Picker (All 5 Date Inputs)
+       ======================================================================== */
+    const CUSTOM_DATE_PICKER_IDS = [
+      'datePicker',
+      'editBerangkat',
+      'editPulang',
+      'addStBerangkat',
+      'addStPulang'
+    ];
+    const WEEKDAYS_SHORT_MON_ID = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const customDatePickerRegistry = new Map();
+    let mpCalPopover = null;
+    let mpCalEls = null;
+    const mpCalState = { activeId: null, viewYear: 2026, viewMonth: 0 };
+
+    function parseIsoDateParts(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+      if (!m) return null;
+      const y = Number(m[1]);
+      const mo = Number(m[2]);
+      const d = Number(m[3]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return { y, m: mo, d };
+    }
+
+    function buildIsoDate(y, mZeroIdx, d) {
+      return `${String(y).padStart(4, '0')}-${String(mZeroIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function formatIsoToDisplayId(iso) {
+      const p = parseIsoDateParts(iso);
+      if (!p) return '';
+      return `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}/${p.y}`;
+    }
+
+    function hasOpenCustomDatePicker() {
+      return Boolean(mpCalState.activeId && mpCalPopover && mpCalPopover.classList.contains('is-open'));
+    }
+
+    function syncDatePickerUI(id) {
+      const entry = customDatePickerRegistry.get(id);
+      if (!entry) return;
+      const iso = entry.nativeEl.value || '';
+      entry.displayEl.value = formatIsoToDisplayId(iso);
+      if (mpCalState.activeId === id && hasOpenCustomDatePicker()) {
+        renderCustomCalendarPopover();
+        positionCustomCalendarPopover();
+      }
+    }
+
+    function syncAllDatePickers() {
+      customDatePickerRegistry.forEach((_, id) => syncDatePickerUI(id));
+    }
+
+    function ensureCustomCalendarPopover() {
+      if (mpCalPopover) return mpCalPopover;
+
+      const pop = document.createElement('div');
+      pop.className = 'mp-calendar-popover';
+      pop.id = 'mpCalendarPopover';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Pilih Tanggal');
+
+      pop.innerHTML = `
+        <div class="mp-cal-header">
+          <button type="button" class="mp-cal-nav-btn" data-cal-nav="-1" title="Bulan sebelumnya" aria-label="Bulan sebelumnya">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="mp-cal-selectors">
+            <select class="mp-cal-select mp-cal-month-select" aria-label="Pilih bulan"></select>
+            <select class="mp-cal-select mp-cal-year-select" aria-label="Pilih tahun"></select>
+          </div>
+          <button type="button" class="mp-cal-nav-btn" data-cal-nav="1" title="Bulan berikutnya" aria-label="Bulan berikutnya">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="mp-cal-weekdays">
+          ${WEEKDAYS_SHORT_MON_ID.map((w, idx) => `<div class="mp-cal-weekday${idx >= 5 ? ' is-weekend' : ''}">${w}</div>`).join('')}
+        </div>
+        <div class="mp-cal-grid"></div>
+        <div class="mp-cal-footer">
+          <button type="button" class="mp-cal-action-btn is-clear" data-cal-action="clear">Hapus</button>
+          <button type="button" class="mp-cal-action-btn is-today" data-cal-action="today">Hari Ini</button>
+        </div>
+      `;
+
+      document.body.appendChild(pop);
+
+      const monthSelect = pop.querySelector('.mp-cal-month-select');
+      monthSelect.innerHTML = MONTHS_ID.map((name, idx) => `<option value="${idx}">${name}</option>`).join('');
+
+      mpCalEls = {
+        monthSelect,
+        yearSelect: pop.querySelector('.mp-cal-year-select'),
+        grid: pop.querySelector('.mp-cal-grid'),
+        clearBtn: pop.querySelector('[data-cal-action="clear"]'),
+        todayBtn: pop.querySelector('[data-cal-action="today"]')
+      };
+
+      pop.querySelectorAll('[data-cal-nav]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const delta = Number(btn.getAttribute('data-cal-nav'));
+          const next = new Date(mpCalState.viewYear, mpCalState.viewMonth + delta, 1);
+          mpCalState.viewYear = next.getFullYear();
+          mpCalState.viewMonth = next.getMonth();
+          renderCustomCalendarPopover();
+        });
+      });
+
+      mpCalEls.monthSelect.addEventListener('change', () => {
+        mpCalState.viewMonth = Number(mpCalEls.monthSelect.value);
+        renderCustomCalendarPopover();
+      });
+
+      mpCalEls.yearSelect.addEventListener('change', () => {
+        mpCalState.viewYear = Number(mpCalEls.yearSelect.value);
+        renderCustomCalendarPopover();
+      });
+
+      mpCalEls.clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!mpCalState.activeId) return;
+        commitCustomDateValue(mpCalState.activeId, '');
+        closeCustomDatePicker(true);
+      });
+
+      mpCalEls.todayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!mpCalState.activeId) return;
+        const todayIso = dateToKey(new Date());
+        const entry = customDatePickerRegistry.get(mpCalState.activeId);
+        if (entry && entry.nativeEl.min && todayIso < entry.nativeEl.min) return;
+        commitCustomDateValue(mpCalState.activeId, todayIso);
+        closeCustomDatePicker(true);
+      });
+
+      mpCalPopover = pop;
+      return pop;
+    }
+
+    function renderCustomCalendarPopover() {
+      if (!mpCalState.activeId || !mpCalEls) return;
+      const entry = customDatePickerRegistry.get(mpCalState.activeId);
+      if (!entry) return;
+
+      const selectedIso = entry.nativeEl.value || '';
+      const minIso = entry.nativeEl.min || '';
+      const todayIso = dateToKey(new Date());
+      const nowYear = new Date().getFullYear();
+      const selParts = parseIsoDateParts(selectedIso);
+      const minParts = parseIsoDateParts(minIso);
+
+      let minYear = Math.min(nowYear - 5, mpCalState.viewYear - 2);
+      let maxYear = Math.max(nowYear + 5, mpCalState.viewYear + 2);
+      if (selParts) {
+        minYear = Math.min(minYear, selParts.y - 1);
+        maxYear = Math.max(maxYear, selParts.y + 1);
+      }
+      if (minParts) {
+        minYear = Math.min(minYear, minParts.y);
+      }
+
+      const yearOptions = [];
+      for (let y = minYear; y <= maxYear; y++) {
+        yearOptions.push(`<option value="${y}"${y === mpCalState.viewYear ? ' selected' : ''}>${y}</option>`);
+      }
+      mpCalEls.yearSelect.innerHTML = yearOptions.join('');
+      mpCalEls.monthSelect.value = String(mpCalState.viewMonth);
+      mpCalEls.yearSelect.value = String(mpCalState.viewYear);
+
+      const firstOfMonth = new Date(mpCalState.viewYear, mpCalState.viewMonth, 1);
+      const startOffset = (firstOfMonth.getDay() + 6) % 7; // Monday = 0 ... Sunday = 6
+      const startDate = new Date(mpCalState.viewYear, mpCalState.viewMonth, 1 - startOffset);
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const iso = buildIsoDate(d.getFullYear(), d.getMonth(), d.getDate());
+        const isOtherMonth = d.getMonth() !== mpCalState.viewMonth;
+        const isWeekend = (i % 7) >= 5;
+        const isToday = iso === todayIso;
+        const isSelected = Boolean(selectedIso && iso === selectedIso);
+        const isDisabled = Boolean(minIso && iso < minIso);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mp-cal-day';
+        if (isOtherMonth) btn.classList.add('is-other-month');
+        if (isWeekend) btn.classList.add('is-weekend');
+        if (isToday) btn.classList.add('is-today');
+        if (isSelected) btn.classList.add('is-selected');
+        if (isDisabled) btn.disabled = true;
+
+        btn.textContent = String(d.getDate());
+        btn.setAttribute('aria-label', `${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`);
+        if (isSelected) btn.setAttribute('aria-pressed', 'true');
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isDisabled || !mpCalState.activeId) return;
+          commitCustomDateValue(mpCalState.activeId, iso);
+          closeCustomDatePicker(true);
+        });
+        frag.appendChild(btn);
+      }
+      mpCalEls.grid.innerHTML = '';
+      mpCalEls.grid.appendChild(frag);
+
+      mpCalEls.todayBtn.disabled = Boolean(minIso && todayIso < minIso);
+      mpCalEls.clearBtn.disabled = !selectedIso;
+    }
+
+    function positionCustomCalendarPopover() {
+      if (!mpCalState.activeId || !mpCalPopover) return;
+      const entry = customDatePickerRegistry.get(mpCalState.activeId);
+      if (!entry) return;
+
+      const rect = entry.wrap.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const popWidth = Math.min(284, vw - 16);
+      mpCalPopover.style.width = `${popWidth}px`;
+      const popHeight = mpCalPopover.offsetHeight || 310;
+
+      const spaceBelow = vh - rect.bottom - 10;
+      const spaceAbove = rect.top - 10;
+      const dropUp = spaceBelow < popHeight && spaceAbove > spaceBelow;
+
+      let left = rect.left;
+      if (left + popWidth > vw - 8) left = vw - popWidth - 8;
+      if (left < 8) left = 8;
+
+      let top = dropUp ? (rect.top - popHeight - 6) : (rect.bottom + 6);
+      if (top + popHeight > vh - 8) top = Math.max(8, vh - popHeight - 8);
+      if (top < 8) top = 8;
+
+      mpCalPopover.classList.toggle('is-dropup', dropUp);
+      mpCalPopover.style.left = `${Math.round(left)}px`;
+      mpCalPopover.style.top = `${Math.round(top)}px`;
+    }
+
+    function commitCustomDateValue(id, iso) {
+      const entry = customDatePickerRegistry.get(id);
+      if (!entry) return;
+      entry.nativeEl.value = iso || '';
+      entry.displayEl.value = formatIsoToDisplayId(iso);
+      entry.nativeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      entry.nativeEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function openCustomDatePicker(id) {
+      const entry = customDatePickerRegistry.get(id);
+      if (!entry) return;
+      if (mpCalState.activeId === id && hasOpenCustomDatePicker()) {
+        closeCustomDatePicker(false);
+        return;
+      }
+
+      closeAllCustomSelects();
+      if (typeof closeAllTambahStCombos === 'function') closeAllTambahStCombos();
+      if (mpCalState.activeId && mpCalState.activeId !== id) {
+        closeCustomDatePicker(false);
+      }
+
+      ensureCustomCalendarPopover();
+      const baseIso = entry.nativeEl.value || (entry.nativeEl.min && dateToKey(new Date()) < entry.nativeEl.min ? entry.nativeEl.min : dateToKey(new Date()));
+      const parts = parseIsoDateParts(baseIso);
+      const fallback = new Date();
+      mpCalState.activeId = id;
+      mpCalState.viewYear = parts ? parts.y : fallback.getFullYear();
+      mpCalState.viewMonth = parts ? (parts.m - 1) : fallback.getMonth();
+
+      entry.wrap.classList.add('is-open');
+      entry.displayEl.setAttribute('aria-expanded', 'true');
+      renderCustomCalendarPopover();
+      mpCalPopover.classList.add('is-open');
+      positionCustomCalendarPopover();
+    }
+
+    function closeCustomDatePicker(restoreFocus = false) {
+      if (!mpCalPopover) return;
+      const prevId = mpCalState.activeId;
+      mpCalState.activeId = null;
+      mpCalPopover.classList.remove('is-open', 'is-dropup');
+      if (prevId) {
+        const entry = customDatePickerRegistry.get(prevId);
+        if (entry) {
+          entry.wrap.classList.remove('is-open');
+          entry.displayEl.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) entry.displayEl.focus();
+        }
+      }
+    }
+
+    function initCustomDatePickers() {
+      const calSvg = '<svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+
+      CUSTOM_DATE_PICKER_IDS.forEach(id => {
+        const nativeEl = document.getElementById(id);
+        if (!nativeEl || customDatePickerRegistry.has(id)) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'mp-date-wrap';
+        wrap.setAttribute('data-date-id', id);
+
+        const displayEl = document.createElement('input');
+        displayEl.type = 'text';
+        displayEl.id = `${id}Display`;
+        displayEl.className = 'mp-date-display';
+        displayEl.readOnly = true;
+        displayEl.placeholder = 'dd/mm/yyyy';
+        displayEl.setAttribute('autocomplete', 'off');
+        displayEl.setAttribute('aria-haspopup', 'dialog');
+        displayEl.setAttribute('aria-expanded', 'false');
+        const ariaLabel = nativeEl.getAttribute('aria-label');
+        if (ariaLabel) displayEl.setAttribute('aria-label', ariaLabel);
+
+        const iconBtn = document.createElement('button');
+        iconBtn.type = 'button';
+        iconBtn.className = 'mp-date-icon-btn';
+        iconBtn.setAttribute('aria-label', 'Buka kalender');
+        iconBtn.setAttribute('tabindex', '-1');
+        iconBtn.innerHTML = calSvg;
+
+        const labelEl = document.querySelector(`label[for="${id}"]`);
+        if (labelEl) labelEl.setAttribute('for', displayEl.id);
+
+        nativeEl.classList.add('mp-date-native');
+        nativeEl.removeAttribute('required');
+        nativeEl.setAttribute('tabindex', '-1');
+        nativeEl.setAttribute('aria-hidden', 'true');
+
+        nativeEl.parentNode.insertBefore(wrap, nativeEl);
+        wrap.appendChild(nativeEl);
+        wrap.appendChild(displayEl);
+        wrap.appendChild(iconBtn);
+
+        customDatePickerRegistry.set(id, { nativeEl, wrap, displayEl, iconBtn });
+        syncDatePickerUI(id);
+
+        displayEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCustomDatePicker(id);
+        });
+        iconBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCustomDatePicker(id);
+          displayEl.focus();
+        });
+        displayEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            openCustomDatePicker(id);
+          }
+        });
+      });
+
+      document.addEventListener('mousedown', (e) => {
+        if (!hasOpenCustomDatePicker()) return;
+        if (mpCalPopover && mpCalPopover.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('.mp-date-wrap')) return;
+        closeCustomDatePicker(false);
+      });
+
+      window.addEventListener('resize', () => {
+        if (hasOpenCustomDatePicker()) positionCustomCalendarPopover();
+      });
+      window.addEventListener('scroll', () => {
+        if (hasOpenCustomDatePicker()) positionCustomCalendarPopover();
+      }, { passive: true });
+      ['#editTripModal .form-modal-body', '#tambahStModal .tambah-st-modal-body'].forEach(sel => {
+        const scroller = document.querySelector(sel);
+        if (scroller) {
+          scroller.addEventListener('scroll', () => {
+            if (hasOpenCustomDatePicker()) positionCustomCalendarPopover();
+          }, { passive: true });
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       currentUser = window.MonAuth.requireAuth('./login.html');
       if (!currentUser) return;
       renderUserBadge();
       initCustomSelects();
+      initCustomDatePickers();
       switchTab(parseHashTab(), { updateHash: false });
       fetchSheetData(false);
     });
@@ -1493,7 +1904,9 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const headerPanel = document.getElementById('headerMenuPanel');
-        if (hasOpenCustomSelect()) {
+        if (hasOpenCustomDatePicker()) {
+          closeCustomDatePicker(true);
+        } else if (hasOpenCustomSelect()) {
           const openEntry = customSelectRegistry.find(entry => entry.wrap.classList.contains('is-open'));
           closeAllCustomSelects();
           if (openEntry) openEntry.trigger.focus();
@@ -2001,7 +2414,15 @@
       const isWeekly = viewMode === 'weekly';
       const isMonthly = viewMode === 'monthly';
 
-      datePicker.style.display = (isDaily || isWeekly) ? 'inline-block' : 'none';
+      const datePickerEntry = customDatePickerRegistry.get('datePicker');
+      if (datePickerEntry) {
+        datePickerEntry.wrap.style.display = (isDaily || isWeekly) ? 'inline-flex' : 'none';
+      } else {
+        datePicker.style.display = (isDaily || isWeekly) ? 'inline-block' : 'none';
+      }
+      if (isMonthly && mpCalState.activeId === 'datePicker') {
+        closeCustomDatePicker(false);
+      }
       weekRangeBadge.style.display = isWeekly ? 'inline-block' : 'none';
       monthSelect.style.display = isMonthly ? 'inline-block' : 'none';
       yearSelect.style.display = isMonthly ? 'inline-block' : 'none';
@@ -2011,6 +2432,7 @@
         const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
         weekRangeBadge.textContent = `${mon.getDate()} ${MONTHS_ID[mon.getMonth()].slice(0, 3)} – ${sun.getDate()} ${MONTHS_ID[sun.getMonth()].slice(0, 3)} ${sun.getFullYear()}`;
       }
+      syncDatePickerUI('datePicker');
       syncAllCustomSelects();
     }
 
@@ -2249,7 +2671,8 @@
     /* ========================================================================
        Unified Detail Modal (Participant Detail + Day Detail) & Row CRUD
        ======================================================================== */
-    function openParticipantModal(encodedName) {
+    function openParticipantModal(encodedName, options) {
+      const opts = options || {};
       const nama = decodeURIComponent(encodedName);
       const rawTrips = tripsByParticipant.get(nama) || [];
       if (rawTrips.length === 0) return;
@@ -2257,6 +2680,7 @@
       currentModalMode = 'participant';
       currentModalParticipant = nama;
       currentModalDayKey = null;
+      currentModalStKey = null;
       const isAdmin = Boolean(currentUser && currentUser.isAdmin);
 
       const trips = [...rawTrips].sort((a, b) => {
@@ -2365,7 +2789,7 @@
 
       const detailModalEl = document.getElementById('detailModal');
       const detailModalBody = detailModalEl.querySelector('.modal-body');
-      if (detailModalBody) {
+      if (detailModalBody && !opts.preserveScroll) {
         detailModalBody.scrollTop = 0;
         detailModalBody.scrollLeft = 0;
       }
@@ -2385,8 +2809,10 @@
         return;
       }
 
+      const isAdmin = Boolean(currentUser && currentUser.isAdmin);
       currentModalMode = 'day';
       currentModalParticipant = null;
+      currentModalStKey = null;
       currentModalDayKey = dateKey;
 
       const formattedDate = formatIndoDate(targetDate, true);
@@ -2404,19 +2830,39 @@
         <div class="modal-kpi-pill">Akumulasi Biaya: <strong>Rp ${NUM_FMT.format(totalBiaya)}</strong></div>
       `;
 
-      const rowsHtml = dayTrips.map((t, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td class="name-cell">${escapeHtml(t.nama)}</td>
-          <td class="mono-cell">${escapeHtml(t.nip || '-')}</td>
-          <td class="linkst-cell">${formatLinkStCell(t.noST || t.linkST)}</td>
-          <td><span class="lokus-badge">${escapeHtml(t.lokus)}</span></td>
-          <td>${escapeHtml(t.berangkat)}</td>
-          <td>${escapeHtml(t.pulang)}</td>
-          <td class="num">${formatNumber(t.durasi)} hr</td>
-          <td class="num">${formatNumber(t.representatif)}</td>
-          <td class="num total-cell">${formatNumber(t.total)}</td>
-        </tr>`).join('');
+      const actionTitleEdit = isAdmin ? 'Edit perjalanan ini' : 'Mode lihat saja (hanya Admin yang dapat mengubah data)';
+      const actionTitleDel = isAdmin ? 'Hapus perjalanan ini' : 'Mode lihat saja (hanya Admin yang dapat menghapus data)';
+      const readonlyCls = isAdmin ? '' : 'is-readonly';
+
+      const rowsHtml = dayTrips.map((t, idx) => {
+        const isZeroSpending = (Number(t.total) || 0) === 0;
+        const warningIcon = isZeroSpending
+          ? `<span class="trip-warning-icon" title="Biaya perjalanan Rp 0 — belum dilengkapi" aria-label="Peringatan: biaya perjalanan Rp 0"><svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>`
+          : '';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="name-cell">${escapeHtml(t.nama)}</td>
+            <td class="mono-cell">${escapeHtml(t.nip || '-')}</td>
+            <td class="linkst-cell">${formatLinkStCell(t.noST || t.linkST)}</td>
+            <td class="lokus-cell"><div class="lokus-cell-content"><span>${escapeHtml(t.lokus)}</span>${warningIcon}</div></td>
+            <td>${escapeHtml(t.berangkat)}</td>
+            <td>${escapeHtml(t.pulang)}</td>
+            <td class="num">${formatNumber(t.durasi)} hr</td>
+            <td class="num">${formatNumber(t.representatif)}</td>
+            <td class="num total-cell">${formatNumber(t.total)}</td>
+            <td class="action-cell">
+              <div class="row-action-group">
+                <button type="button" class="btn-row-action btn-edit-row ${readonlyCls}" onclick="handleRowEditClick(${t.rowIndex})" title="${actionTitleEdit}" aria-label="Edit">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button type="button" class="btn-row-action btn-delete-row ${readonlyCls}" onclick="handleRowDeleteClick(${t.rowIndex})" title="${actionTitleDel}" aria-label="Hapus">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
 
       document.getElementById('modalDetailTable').innerHTML = `
         <thead>
@@ -2431,13 +2877,14 @@
             <th class="num">Durasi</th>
             <th class="num">Representatif</th>
             <th class="num">Total (Rp)</th>
+            <th class="action-col-header">Aksi</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>`;
 
       const detailModalEl = document.getElementById('detailModal');
       const detailModalBody = detailModalEl.querySelector('.modal-body');
-      if (detailModalBody) {
+      if (detailModalBody && !opts.preserveScroll) {
         detailModalBody.scrollTop = 0;
         detailModalBody.scrollLeft = 0;
       }
@@ -2715,7 +3162,8 @@
       table.innerHTML = `${thead}<tbody>${rowsHtml}</tbody>${tfoot}`;
     }
 
-    function openSuratTugasModal(encodedKey) {
+    function openSuratTugasModal(encodedKey, options) {
+      const opts = options || {};
       const key = decodeURIComponent(encodedKey);
       const { map } = getFilteredSuratTugasGroups();
       const group = map.get(key) || tripsByNoST.get(key);
@@ -2822,7 +3270,7 @@
 
       const detailModalEl = document.getElementById('detailModal');
       const detailModalBody = detailModalEl.querySelector('.modal-body');
-      if (detailModalBody) {
+      if (detailModalBody && !opts.preserveScroll) {
         detailModalBody.scrollTop = 0;
         detailModalBody.scrollLeft = 0;
       }
@@ -2915,6 +3363,8 @@
       document.getElementById('editKeterangan').value = trip.keterangan || '';
       document.getElementById('editBerangkat').value = toIsoInputDate(trip.berangkat);
       document.getElementById('editPulang').value = toIsoInputDate(trip.pulang);
+      syncDatePickerUI('editBerangkat');
+      syncDatePickerUI('editPulang');
       document.getElementById('editDurasi').value = Number(trip.durasi) || 1;
       document.getElementById('editUh').value = NUM_FMT.format(Number(trip.uh) || 0);
       document.getElementById('editTransport').value = NUM_FMT.format(Number(trip.transport) || 0);
@@ -2933,6 +3383,7 @@
     }
 
     function closeEditModal() {
+      closeCustomDatePicker(false);
       closeLokusCombo('edit');
       activeEditTrip = null;
       document.getElementById('editTripModal').classList.remove('open');
@@ -2946,7 +3397,11 @@
       const pulangEl = document.getElementById('editPulang');
 
       pulangEl.min = startVal || '';
-      if (!startVal || !endVal) return;
+      syncDatePickerUI('editPulang');
+      if (!startVal || !endVal) {
+        durasiEl.value = '-';
+        return;
+      }
 
       const start = new Date(startVal + 'T00:00:00');
       const end = new Date(endVal + 'T00:00:00');
@@ -3723,6 +4178,7 @@
       const pulangEl = document.getElementById('addStPulang');
 
       pulangEl.min = startVal || '';
+      syncDatePickerUI('addStPulang');
       if (!startVal || !endVal) {
         durasiEl.value = '-';
         return;
@@ -3765,6 +4221,8 @@
       document.getElementById('addStPulang').value = todayIso;
       document.getElementById('addStDurasi').value = '1';
       document.getElementById('addStPulang').min = todayIso;
+      syncDatePickerUI('addStBerangkat');
+      syncDatePickerUI('addStPulang');
       document.getElementById('addStLokus').value = '';
       document.getElementById('addStKeterangan').value = '';
       syncLokusClearBtn('add');
@@ -3788,6 +4246,7 @@
     }
 
     function closeTambahStModal() {
+      closeCustomDatePicker(false);
       closeAllTambahStCombos();
       const modal = document.getElementById('tambahStModal');
       if (modal) modal.classList.remove('open');
